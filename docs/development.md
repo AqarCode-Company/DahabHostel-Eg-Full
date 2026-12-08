@@ -25,9 +25,18 @@ cp .env.example .env.local      # then fill in the two Supabase values
 pnpm dev                        # http://localhost:3000 → redirects to /en
 ```
 
-The site runs without the database too: pages fall back to the typed content in
-`app/_data/`, so a missing `NEXT_PUBLIC_SUPABASE_URL` gives a working page with
-static data rather than a crash.
+The site runs without the database too. Pages render from the typed content in
+`app/_data/`, so with no `NEXT_PUBLIC_SUPABASE_*` values every page still
+renders with static data instead of returning 500. Two things then stop working,
+and both say so plainly rather than failing quietly:
+
+- the middleware skips its Supabase session refresh (`utils/supabase/middleware.ts`),
+  so nobody is signed in
+- the forms and the sign-in pages throw `Supabase is not configured: ... is not
+  set` (`utils/supabase/env.ts`), which is what the toast shows
+
+That is the state of a Vercel preview deploy unless the two variables are set
+for the Preview environment.
 
 ## Set up the API
 
@@ -50,8 +59,8 @@ are the copy-paste source.
 
 | Variable | Required | What it is |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | yes | project URL, `https://<ref>.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | the publishable (anon) key; safe in the browser because RLS guards every table |
+| `NEXT_PUBLIC_SUPABASE_URL` | for forms and sign-in | project URL, `https://<ref>.supabase.co`; without it the pages still render, see above |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | for forms and sign-in | the publishable (anon) key; safe in the browser because RLS guards every table |
 | `NEXT_PUBLIC_BASE_URL` | no | canonical origin for `sitemap.xml` and Open Graph; defaults to `https://dahabhostel.com` |
 | `DATABASE_URL` | no | Postgres connection string, used only by the `scripts/` maintenance jobs and Drizzle; the site never reads it at runtime |
 
@@ -164,7 +173,8 @@ Ignored Build Step; that is wasted minutes, not a failure.
 | Symptom | Cause |
 | --- | --- |
 | `pnpm install` rewrites the lockfile | wrong pnpm version; check `packageManager` |
-| Pages render with static content only | `.env.local` missing or the Supabase URL is wrong |
+| Pages render with static content only | `.env.local` missing or the Supabase URL is wrong; this is normal for a preview deploy without the two variables |
+| A form or the sign-in page reports `Supabase is not configured` | the two `NEXT_PUBLIC_SUPABASE_*` values are missing, which is the same cause |
 | `42P01 relation does not exist` from a script | the SQL was never applied to that project |
 | API returns `401` with a fresh token | `Supabase__JwtSecret` set on a project that signs with JWKS, or the reverse |
 | API returns `403` | the token is valid but `profiles.role` is not `admin` |

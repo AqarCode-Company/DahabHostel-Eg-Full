@@ -59,7 +59,10 @@ export default function LoginPage() {
           setMessage(t("confirmationSent"));
         }
       }
-    } catch {
+    } catch (error) {
+      // Without NEXT_PUBLIC_SUPABASE_* this is where the missing configuration
+      // shows up; keep the detail in the console and the generic line on screen.
+      console.error("sign-in failed", error);
       setError(t("errors.generic"));
     } finally {
       setLoading(false);
