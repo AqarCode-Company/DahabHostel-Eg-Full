@@ -104,7 +104,7 @@ host to `Cors__AllowedOrigins__0`. Details in
 | Fresh project | run `frontend/web/supabase/complete-setup.sql` in the SQL editor |
 | Schema change | add a file under `frontend/web/supabase/`, apply it, then update the Drizzle mirror and the EF entities |
 | Seed the catalogue | run `seed.sql` |
-| Grant an admin | `node scripts/assign-admin.mjs <email>` |
+| Grant an admin | `node supabase/scripts/assign-admin.mjs (from frontend/web) <email>` |
 | Media | `node scripts/upload-images-to-supabase.mjs` |
 
 Free-tier reality: the project pauses after about a week without activity (the

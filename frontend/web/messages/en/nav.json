@@ -19,7 +19,6 @@
   "cityGuide": "City Guide",
   "newsBlog": "News & Blog",
   "writeReview": "Write a Review",
-  "adminDashboard": "Admin Dashboard",
   "mobileNavigation": "Mobile navigation",
   "headerHome": "Dahab Hostel home",
   "mainNavigation": "Main navigation",
@@ -38,7 +37,6 @@
     "newsBlog": "Travel guides, news and stories",
     "aboutUs": "Cairo's downtown oasis since 1998",
     "contactUs": "Direct WhatsApp, phone, email and address",
-    "writeReview": "Read feedback and share your experience",
-    "adminDashboard": "Admin dashboard for content management and analytics"
+    "writeReview": "Read feedback and share your experience"
   }
 }

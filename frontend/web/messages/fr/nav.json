@@ -19,7 +19,6 @@
   "cityGuide": "Guide de la Ville",
   "newsBlog": "Actualités et Blog",
   "writeReview": "Écrire un Avis",
-  "adminDashboard": "Tableau de Bord",
   "mobileNavigation": "Navigation mobile",
   "headerHome": "Accueil de Dahab Hostel",
   "mainNavigation": "Navigation principale",
@@ -38,7 +37,6 @@
     "newsBlog": "Guides de voyage, actualités et récits",
     "aboutUs": "Une oasis au centre du Caire depuis 1998",
     "contactUs": "WhatsApp, téléphone, e-mail et adresse en direct",
-    "writeReview": "Consultez les avis et partagez votre expérience",
-    "adminDashboard": "Gestion du contenu et analyses"
+    "writeReview": "Consultez les avis et partagez votre expérience"
   }
 }
