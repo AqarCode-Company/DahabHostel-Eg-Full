@@ -252,8 +252,8 @@ public sealed class FakeRequestStore : IRequestStore
             {
                 var row = Bookings.FirstOrDefault(item => item.Id == id);
                 if (row is null) return Task.FromResult(false);
-                row.Name = input.Name!;
-                row.Email = input.Email!;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
                 row.Room = input.Room;
                 row.CheckIn = input.CheckIn;
                 row.CheckOut = input.CheckOut;
@@ -265,8 +265,8 @@ public sealed class FakeRequestStore : IRequestStore
             {
                 var row = Tours.FirstOrDefault(item => item.Id == id);
                 if (row is null) return Task.FromResult(false);
-                row.Name = input.Name!;
-                row.Email = input.Email!;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
                 row.Guests = input.Guests;
                 row.Period = input.Period;
                 row.Destinations = input.Destinations;
@@ -277,8 +277,8 @@ public sealed class FakeRequestStore : IRequestStore
             {
                 var row = Pickups.FirstOrDefault(item => item.Id == id);
                 if (row is null) return Task.FromResult(false);
-                row.Name = input.Name!;
-                row.Email = input.Email!;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
                 row.Phone = input.Phone;
                 row.Airport = input.Airport;
                 row.ArrivalDate = input.ArrivalDate;
@@ -291,8 +291,8 @@ public sealed class FakeRequestStore : IRequestStore
             {
                 var row = Contacts.FirstOrDefault(item => item.Id == id);
                 if (row is null) return Task.FromResult(false);
-                row.Name = input.Name!;
-                row.Email = input.Email!;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
                 row.Subject = input.Subject;
                 row.Message = input.Message!;
                 return Task.FromResult(true);
