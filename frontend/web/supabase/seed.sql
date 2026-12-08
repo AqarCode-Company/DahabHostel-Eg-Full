@@ -11,10 +11,9 @@ insert into public.rooms (name, slug, price_egp, price_label, description, categ
   ('Deluxe Single; Ensuite', 'deluxe-single-ensuite', 1200, '1200 EGP', 'Deluxe room with Private Bathroom and Fan', 'private', 2, '/images/tours--terrace.webp'),
   ('Single; Shared bathroom', 'single-shared', 900, '900 EGP', 'Standard room with Fan', 'private', 3, '/images/tours--collage.webp'),
   ('Deluxe Double; Ensuite', 'deluxe-double-ensuite', 1800, '1800 EGP', 'Deluxe room with Private bathroom and A/C', 'private', 4, '/images/tours--terrace.webp'),
-  ('Double; Shared bathroom', 'double-shared', 1300, '1300 EGP', 'Standard room with 2 Single beds and Fan', 'private', 5, '/images/tours--collage.webp'),
+  ('Double; Shared bathroom', 'double-shared', 1200, '1200 EGP', 'Standard room with 2 Single beds and Fan', 'private', 5, '/images/tours--collage.webp'),
   ('Deluxe 3-Bed; Ensuite', 'deluxe-3bed-ensuite', 2400, '2400 EGP', 'Deluxe room with 3 Single bed, Private Bathroom and A/C', 'private', 6, '/images/tours--terrace.webp'),
-  ('3-Bed; Shared bathroom', '3bed-shared', 1800, '1800 EGP', 'Standard room with 3 Single beds and Fan', 'private', 7, '/images/tours--collage.webp'),
-  ('Female Dorm Room', 'female-dorm', 600, '600 EGP', 'Female-only dorm available with a private bathroom and A/C', 'dorm', 8, '/images/tours--collage.webp');
+  ('3-Bed; Shared bathroom', '3bed-shared', 1800, '1800 EGP', 'Standard room with 3 Single beds and Fan', 'private', 7, '/images/tours--collage.webp');
 
 -- ============================================================================
 -- TOURS
@@ -263,98 +262,115 @@ where t.slug = 'dahab-red-sea';
 -- ============================================================================
 -- ENTRANCE FEES
 -- ============================================================================
-insert into public.fee_groups (group_name, sort_order) values
-  ('Discover Giza with Us', 1),
-  ('Discover the heart of Cairo''s history', 2),
-  ('Uncover the secrets of Luxor, Aswan & Abu Simbel', 3),
-  ('Come Sail into Alexandria''s Timeless Charm', 4),
-  ('Experience the Chill Vibes of Dahab', 5),
-  ('Discover Siwa with Us', 6),
-  ('Uncover the Magic of the White Desert', 7);
+insert into public.fee_groups (group_name, tagline, note, sort_order) values
+  ('Cairo Attractions', 'Discover Giza with Us', null, 1),
+  ('Islamic & Coptic Cairo', 'Discover the heart of Cairo’s history', null, 2),
+  ('Luxor, Aswan & Abu Simbel', 'Uncover the secrets of Luxor, Aswan & Abu Simbel', null, 3),
+  ('Alexandria Attractions', 'Come Sail into Alexandria’s Timeless Charm', null, 4),
+  ('Dahab Attractions', 'Experience the Chill Vibes of Dahab', null, 5),
+  ('Siwa Attractions', 'Discover Siwa with Us', 'Shali Fortress is free to visit.', 6),
+  ('Fayoum Attractions', null, null, 7),
+  ('White Desert', 'Uncover the Magic of the White Desert', null, 8);
 
--- Giza fees
+-- Cairo Attractions
 insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, v.site_name, v.price, false, v.sort_order
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
 from public.fee_groups g,
 (values
-  ('Giza Pyramids and Sphinx Area', 'EGP 700', 1),
-  ('Saqqara', 'EGP 600', 2),
-  ('Grand Egyptian Museum', 'EGP 1830', 3),
-  ('Dahshur (The Red & Bent Pyramid)', 'EGP 200', 4),
-  ('Inside Khufu Pyramid', 'EGP 1500', 5),
-  ('Pyramids Sound & Light Show', 'EGP 1000', 6)
-) as v(site_name, price, sort_order)
-where g.group_name = 'Discover Giza with Us';
+  ('Giza Pyramids and Sphinx Area', 'EGP 700', false, 1),
+  ('Saqqara', 'EGP 600', false, 2),
+  ('Memphis Museum', 'EGP 200', false, 3),
+  ('Grand Egyptian Museum', 'EGP 1830', false, 4),
+  ('Dahshur (The Red & Bend Pyramid)', 'EGP 200', false, 5),
+  ('Inside Khufu Pyramid', 'EGP 1500', false, 6),
+  ('Pyramids Sound & Light Show', 'EGP 1000', false, 7)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'Cairo Attractions';
 
--- Islamic Cairo fees
+-- Islamic & Coptic Cairo
 insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, 'Islamic & Coptic Cairo', 'EGP 550', false, 1
-from public.fee_groups g where g.group_name = 'Discover the heart of Cairo''s history';
-
-insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, 'Sound & Light shows', 'EGP 220', true, 2
-from public.fee_groups g where g.group_name = 'Discover the heart of Cairo''s history';
-
--- Luxor / Aswan fees
-insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, v.site_name, v.price, false, v.sort_order
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
 from public.fee_groups g,
 (values
-  ('Karnak Temple', 'EGP 500', 1),
-  ('Luxor Temple', 'EGP 500', 2),
-  ('Valley of the Kings', 'EGP 750', 3),
-  ('Temple of Queen Hatshepsut', 'EGP 440', 4),
-  ('Temple of Horus (Edfu)', 'EGP 450', 5),
-  ('Temple of Sobek (Kom Ombo)', 'EGP 450', 6),
-  ('Philae Temple', 'EGP 450', 7),
-  ('Aswan High Dam', 'EGP 450', 8)
-) as v(site_name, price, sort_order)
-where g.group_name = 'Uncover the secrets of Luxor, Aswan & Abu Simbel';
+  ('The Citadel of Saladin (El-Qala)', 'EGP 550', false, 1),
+  ('Mosque of El-Rifai', 'EGP 220', false, 2),
+  ('Sultan Hassan Madrassa and Mosque', 'EGP 220', false, 3)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'Islamic & Coptic Cairo';
 
+-- Luxor, Aswan & Abu Simbel
 insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, v.site_name, v.price, true, v.sort_order
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
 from public.fee_groups g,
 (values
-  ('Sound & Light Show (Karnak)', 'EGP 960', 9),
-  ('Sound & Light Show (Abu Simbel)', 'EGP 675', 10),
-  ('Sound & Light Show (Edfu)', 'EGP 675', 11)
-) as v(site_name, price, sort_order)
-where g.group_name = 'Uncover the secrets of Luxor, Aswan & Abu Simbel';
+  ('Karnak Temple', 'EGP 600', false, 1),
+  ('Luxor Temple', 'EGP 500', false, 2),
+  ('Valley of the Kings', 'EGP 750', false, 3),
+  ('The Temple of Queen Hatshepsut', 'EGP 440', false, 4),
+  ('The Temple Of Horus (Edfu)', 'EGP 550', false, 5),
+  ('Temple of Sobek in Kom Ombo', 'EGP 450', false, 6),
+  ('Abu Simbel', 'EGP 750', false, 7),
+  ('Philae Templet', 'EGP 550', false, 8),
+  ('Aswan High Dam', 'EGP 200', false, 9),
+  ('Sound and Light Show (Karnak temple)', 'EGP 960', true, 10),
+  ('Sound and Light Show (Abu Simbel)', 'EGP 1000', true, 11),
+  ('Sound and Light Show (Edfu)', 'EGP 675', true, 12),
+  ('Sound and Light Show (Philae Temple)', 'EGP 1000', true, 13)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'Luxor, Aswan & Abu Simbel';
 
--- Alexandria fees
+-- Alexandria Attractions
 insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, v.site_name, v.price, false, v.sort_order
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
 from public.fee_groups g,
 (values
-  ('Citadel of Qaitbay', 'EGP 150', 1),
-  ('Pompey''s Pillar', 'EGP 25', 2)
-) as v(site_name, price, sort_order)
-where g.group_name = 'Come Sail into Alexandria''s Timeless Charm';
+  ('Citadel of Qaitbay', 'EGP 200', false, 1),
+  ('The Library of Alexandria', 'EGP 150', false, 2),
+  ('Pompey’s Pillar', 'EGP 150', false, 3),
+  ('Montaza beach and palace', 'EGP 25', false, 4)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'Alexandria Attractions';
 
--- Dahab fees
+-- Dahab Attractions
 insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, 'Blue Hole', '10 USD', false, 1
-from public.fee_groups g where g.group_name = 'Experience the Chill Vibes of Dahab';
-
--- Siwa fees
-insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, v.site_name, v.price, false, v.sort_order
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
 from public.fee_groups g,
 (values
-  ('Temple of the Oracle of Amun', 'EGP 120', 1),
-  ('Mountain of the Dead', 'EGP 120', 2),
-  ('Shali Fortress', 'Free', 3)
-) as v(site_name, price, sort_order)
-where g.group_name = 'Discover Siwa with Us';
+  ('Blue Hole', 'EGP 500', false, 1)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'Dahab Attractions';
 
--- White Desert fees
+-- Siwa Attractions
 insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
-select g.id, 'National park', 'EGP 250', false, 1
-from public.fee_groups g where g.group_name = 'Uncover the Magic of the White Desert';
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
+from public.fee_groups g,
+(values
+  ('Temple of the Oracle of Amun (Alexander’s Temple)', 'EGP 120', false, 1),
+  ('Mountain of the Dead', 'EGP 120', false, 2)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'Siwa Attractions';
 
--- ============================================================================
--- GALLERY
--- ============================================================================
+-- Fayoum Attractions
+insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
+from public.fee_groups g,
+(values
+  ('Qasr Qarun (Dionysias)', 'EGP 150', false, 1),
+  ('Hawara Pyramid', 'EGP 150', false, 2),
+  ('Lahun Pyramid', 'EGP 150', false, 3),
+  ('Karanis', 'EGP 150', false, 4)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'Fayoum Attractions';
+
+-- White Desert
+insert into public.fee_items (group_id, site_name, price, is_addon, sort_order)
+select g.id, v.site_name, v.price, v.is_addon, v.sort_order
+from public.fee_groups g,
+(values
+  ('National park', 'EGP 250', false, 1)
+) as v(site_name, price, is_addon, sort_order)
+where g.group_name = 'White Desert';
+
 insert into public.gallery (image_url, caption, group_tag, sort_order) values
   ('/images/tours--collage.webp', 'Dahab Hostel rooftop collage', 'terrace', 1),
   ('/images/tours--terrace.webp', 'Our rooftop terrace', 'terrace', 2),

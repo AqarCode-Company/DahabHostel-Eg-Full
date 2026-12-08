@@ -584,6 +584,57 @@ const FEE_GROUP_TRANSLATIONS: Record<string, Record<Locale, string>> = {
   },
 };
 
+const FEE_AREA_TRANSLATIONS: Record<string, Record<Locale, string>> = {
+  "Cairo Attractions": {
+    en: "Cairo Attractions",
+    ar: "معالم القاهرة",
+    es: "Atracciones de El Cairo",
+    fr: "Sites du Caire",
+  },
+  "Islamic & Coptic Cairo": {
+    en: "Islamic & Coptic Cairo",
+    ar: "القاهرة الإسلامية والقبطية",
+    es: "El Cairo Islámico y Copto",
+    fr: "Le Caire Islamique et Copte",
+  },
+  "Luxor, Aswan & Abu Simbel": {
+    en: "Luxor, Aswan & Abu Simbel",
+    ar: "الأقصر وأسوان وأبو سمبل",
+    es: "Luxor, Asuán y Abu Simbel",
+    fr: "Louxor, Assouan & Abou Simbel",
+  },
+  "Alexandria Attractions": {
+    en: "Alexandria Attractions",
+    ar: "معالم الإسكندرية",
+    es: "Atracciones de Alejandría",
+    fr: "Sites d'Alexandrie",
+  },
+  "Dahab Attractions": {
+    en: "Dahab Attractions",
+    ar: "معالم دهب",
+    es: "Atracciones de Dahab",
+    fr: "Sites de Dahab",
+  },
+  "Siwa Attractions": {
+    en: "Siwa Attractions",
+    ar: "معالم سيوة",
+    es: "Atracciones de Siwa",
+    fr: "Sites de Siwa",
+  },
+  "Fayoum Attractions": {
+    en: "Fayoum Attractions",
+    ar: "معالم الفيوم",
+    es: "Atracciones de Fayún",
+    fr: "Sites du Fayoum",
+  },
+  "White Desert": {
+    en: "White Desert",
+    ar: "الصحراء البيضاء",
+    es: "Desierto Blanco",
+    fr: "Désert Blanc",
+  },
+};
+
 const FEE_NOTES_TRANSLATIONS: Record<Locale, string[]> = {
   en: [
     "Entrance fees listed above are excluded and must be paid by card only at official site ticket offices.",
@@ -665,10 +716,14 @@ export function getLocalizedRooms(locale: string): Room[] {
 export function getLocalizedEntranceFees(locale: string): FeeGroup[] {
   const loc = validLocale(locale);
   return entranceFees.map((group) => {
-    const translatedGroupName = FEE_GROUP_TRANSLATIONS[group.group]?.[loc] || group.group;
+    const area = FEE_AREA_TRANSLATIONS[group.group]?.[loc] || group.group;
+    const tagline = group.tagline
+      ? FEE_GROUP_TRANSLATIONS[group.tagline]?.[loc] || group.tagline
+      : undefined;
     return {
       ...group,
-      group: translatedGroupName,
+      group: area,
+      tagline,
     };
   });
 }
