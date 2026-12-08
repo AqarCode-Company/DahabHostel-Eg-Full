@@ -63,13 +63,28 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($raw)) { throw 'Neither API_POSTGRES nor DATABASE_URL is set.' }
           if ($raw -notmatch '^(postgres(ql)?://|.*Host=)') { throw 'The Postgres secret is not a postgres:// URI or a key=value connection string.' }
           if ($raw -match '^postgres(ql)?://') {
-            $u = [uri]$raw
-            $parts = $u.UserInfo.Split(':', 2)
-            $user = [uri]::UnescapeDataString($parts[0])
-            $pass = [uri]::UnescapeDataString($parts[1])
-            $database = $u.AbsolutePath.Trim('/')
+            # Parsed by hand rather than with [uri]: a password can contain '@' or ':'
+            # and [uri] would split the authority in the wrong place.
+            $body = $raw -replace '^postgres(ql)?://', ''
+            $at = $body.LastIndexOf('@')
+            if ($at -lt 1) { throw 'The Postgres URI has no userinfo.' }
+            $userinfo = $body.Substring(0, $at)
+            $hostpart = $body.Substring($at + 1)
+            $colon = $userinfo.IndexOf(':')
+            if ($colon -lt 1) { throw 'The Postgres URI has no password.' }
+            $user = [uri]::UnescapeDataString($userinfo.Substring(0, $colon))
+            $pass = [uri]::UnescapeDataString($userinfo.Substring($colon + 1))
+            $slash = $hostpart.IndexOf('/')
+            if ($slash -lt 0) { $hostport = $hostpart; $database = 'postgres' }
+            else {
+              $hostport = $hostpart.Substring(0, $slash)
+              $database = $hostpart.Substring($slash + 1).Split('?')[0]
+            }
             if ([string]::IsNullOrWhiteSpace($database)) { $database = 'postgres' }
-            $postgres = "Host=$($u.Host);Port=$($u.Port);Database=$database;Username=$user;Password=$pass;SSL Mode=Require;Maximum Pool Size=5"
+            $hp = $hostport.Split(':')
+            $host = $hp[0]
+            $port = if ($hp.Count -gt 1 -and $hp[1]) { $hp[1] } else { '5432' }
+            $postgres = "Host=$host;Port=$port;Database=$database;Username=$user;Password=$pass;SSL Mode=Require;Maximum Pool Size=5"
           } else {
             $postgres = $raw
           }
