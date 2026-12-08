@@ -2,7 +2,6 @@
 
 import { Header, Footer } from "@/app/_components/dahab";
 import { site } from "@/app/_data";
-import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useLocale } from "next-intl";
 
@@ -16,11 +15,7 @@ export default function PrivacyPolicyPage() {
       <Header />
       <main className="min-h-[70vh] bg-surface-soft py-12 sm:py-20">
         <div className="container-page max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="card-modern p-6 sm:p-12 shadow-soft ring-subtle"
+          <div className="card-modern p-6 sm:p-12 shadow-soft ring-subtle animate-rise-in"
           >
             <div className="mb-10 border-b border-line pb-8">
               <p className="eyebrow mb-2">{tLabels("policy")}</p>
@@ -171,7 +166,7 @@ export default function PrivacyPolicyPage() {
                 </ul>
               </section>
             </div>
-          </motion.div>
+          </div>
         </div>
       </main>
       <Footer />
