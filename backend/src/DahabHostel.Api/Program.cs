@@ -142,6 +142,11 @@ if (swaggerEnabled)
     });
 }
 
+// The bare host is what people type and what the host's landing page links to, so
+// send it to the docs instead of answering 404. Temporary on purpose: the target
+// can move later without browsers holding on to the old one.
+app.MapGet("/", () => Results.Redirect(swaggerEnabled ? "/swagger" : "/health", permanent: false));
+
 app.MapPublicEndpoints();
 app.MapAdminEndpoints();
 

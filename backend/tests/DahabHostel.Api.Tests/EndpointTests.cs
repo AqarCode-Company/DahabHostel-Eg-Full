@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using DahabHostel.Application.Requests;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace DahabHostel.Api.Tests;
@@ -16,6 +17,17 @@ public sealed class EndpointTests(ApiFactory factory) : IClassFixture<ApiFactory
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("ok", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task The_root_redirects_to_the_docs()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var response = await client.GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/swagger", response.Headers.Location?.OriginalString);
     }
 
     [Fact]
