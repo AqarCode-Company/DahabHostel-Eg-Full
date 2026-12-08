@@ -74,7 +74,10 @@ public static class AdminEndpoints
             Results.Ok(await catalog.ListGalleryAsync(ct)));
 
         admin.MapGet("/fees", async (AdminCatalogService catalog, CancellationToken ct) =>
-            Results.Ok(await catalog.ListFeeGroupsAsync(ct)));
+        {
+            var groups = await catalog.ListFeeGroupsAsync(ct);
+            return Results.Ok(groups.Select(FeeGroupResponse.From).ToList());
+        });
 
         admin.MapGet("/settings", async (SettingsService settings, CancellationToken ct) =>
             Results.Ok(await settings.ListAsync(ct)));
