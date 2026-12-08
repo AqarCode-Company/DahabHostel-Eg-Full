@@ -28,6 +28,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Postgres", "Host=localhost;Port=5432;Database=dahab_tests;Username=test;Password=test");
+        builder.UseSetting("Supabase:Url", "https://test.supabase.co");
 
         builder.ConfigureTestServices(services =>
         {

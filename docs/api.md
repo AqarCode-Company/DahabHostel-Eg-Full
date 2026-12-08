@@ -19,7 +19,10 @@ Base URL: `http://localhost:5084` in development, `/api/v1` on any host.
   last admin).
 - Paging: `?page=1&pageSize=20` on list endpoints, capped at 100.
 - `GET /health` sits outside the version prefix and returns
-  `{"status":"ok","service":"dahabhostel-api"}`.
+  `{"status":"ok","service":"dahabhostel-api"}` without touching the database.
+  `GET /health/ready` also checks the connection and answers `503`
+  `{"status":"not-ready","database":"unreachable"}` when Postgres cannot be
+  reached.
 
 ### Public routes
 
@@ -71,8 +74,11 @@ All under `/api/v1/admin`, all requiring the `Admin` policy.
 curl -s localhost:5084/api/v1/admin/overview -H "Authorization: Bearer $TOKEN"
 ```
 
-The OpenAPI document is served at `/openapi/v1.json` in development
-(`Microsoft.AspNetCore.OpenApi`); point any OpenAPI viewer at it.
+The OpenAPI document is served at `/openapi/v1.json` in every environment, and
+the Swagger UI at `/swagger` reads it. Both describe the deployment you are
+looking at. The `Bearer` scheme is declared once and applied only to the
+`/api/v1/admin/*` operations, so the public reads and the four form posts show
+no padlock. `Swagger__Enabled=false` removes the UI and the document together.
 
 ## The Next.js route
 
