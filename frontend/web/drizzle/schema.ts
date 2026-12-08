@@ -57,9 +57,32 @@ export const tours = pgTable("tours", {
   notes: text("notes").array().default([]),
   sortOrder: integer("sort_order").default(0),
   isActive: boolean("is_active").default(true),
+  intro: text("intro").array().default([]),
+  detailsTitle: text("details_title"),
+  extras: text("extras").array().default([]),
+  offer: jsonb("offer"),
+  metaTitle: text("meta_title"),
+  metaDescription: text("meta_description"),
+  metaKeywords: text("meta_keywords"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+// 2b. TOUR VARIANTS (the bookable options inside one tour)
+export const tourVariants = pgTable("tour_variants", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  tourId: bigint("tour_id", { mode: "number" })
+    .notNull()
+    .references(() => tours.id, { onDelete: "cascade" }),
+  variantKey: text("variant_key").notNull(),
+  label: text("label").notNull(),
+  detailsIntro: text("details_intro"),
+  details: text("details").array().default([]),
+  detailsOutro: text("details_outro"),
+  gallery: jsonb("gallery").default([]),
+  sortOrder: integer("sort_order").default(0),
+});
+
 
 // 3a. TOUR ITINERARY
 export const tourItinerary = pgTable("tour_itinerary", {
