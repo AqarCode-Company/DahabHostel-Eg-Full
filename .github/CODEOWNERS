@@ -1,13 +1,7 @@
 # Default owner for everything in the repository.
-#
-# AqarCode-Company has no team with write access to this repository yet, and
-# organisation members get Read from the base permission, so a team handle
-# here would be silently ignored. Once a team exists with Write access, add it
-# to the organisation and switch these lines to it, for example
-#   * @AqarCode-Company/maintainers
-* @instinct-bot
+* @Mostafa-SAID7
 
-/.github/ @instinct-bot
-/docs/ @instinct-bot
-/frontend/ @instinct-bot
-/backend/ @instinct-bot
+/.github/ @Mostafa-SAID7
+/docs/ @Mostafa-SAID7
+/frontend/ @Mostafa-SAID7
+/backend/ @Mostafa-SAID7
