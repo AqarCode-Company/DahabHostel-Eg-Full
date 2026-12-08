@@ -31,7 +31,10 @@ public static class PublicEndpoints
             Results.Ok(await catalog.ListGalleryAsync(ct)));
 
         api.MapGet("/fees", async (CatalogQueryService catalog, CancellationToken ct) =>
-            Results.Ok(await catalog.ListFeeGroupsAsync(ct)));
+        {
+            var groups = await catalog.ListFeeGroupsAsync(ct);
+            return Results.Ok(groups.Select(FeeGroupResponse.From).ToList());
+        });
 
         api.MapGet("/reviews", async (CatalogQueryService catalog, CancellationToken ct) =>
             Results.Ok(await catalog.ListApprovedReviewsAsync(ct)));
