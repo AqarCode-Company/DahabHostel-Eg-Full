@@ -1,0 +1,97 @@
+{
+  "cookieConsent": {
+    "title": "Nous respectons votre vie privée",
+    "description": "Nous utilisons des cookies pour faciliter votre navigation et comprendre comment notre site est utilisé. Vous pouvez accepter ou refuser — c'est votre choix.",
+    "accept": "Tout accepter",
+    "decline": "Refuser"
+  },
+  "error": {
+    "eyebrow": "Quelque chose s'est mal passé",
+    "title": "Nous avons rencontré un imprévu",
+    "description": "Ne vous inquiétez pas — notre équipe est là. Réessayez ou retournez au confort de l'auberge.",
+    "retry": "Réessayer",
+    "goHome": "Retour à l'accueil",
+    "contact": "Encore bloqué ? Contactez-nous"
+  },
+  "notFound": {
+    "title": "Cette rue n'est pas sur notre carte",
+    "description": "La page que vous cherchez a quitté les lieux. Revenons à l'auberge ou découvrez nos autres pages.",
+    "backHome": "Retour à l'accueil",
+    "contactUs": "Contactez-nous"
+  },
+  "contactForm": {
+    "name": "Nom",
+    "email": "E-mail",
+    "subject": "Objet",
+    "message": "Message",
+    "requiredNote": "Indique un champ obligatoire",
+    "send": "Envoyer le message",
+    "sending": "Envoi en cours...",
+    "success": "Merci ! Votre message a bien été envoyé. Nous vous répondrons très bientôt.",
+    "error": "Désolé, une erreur est survenue. Veuillez nous contacter directement à"
+  },
+  "loading": {
+    "title": "Nous préparons votre séjour",
+    "description": "Votre petite oasis vous attend dans un instant…"
+  },
+  "theme": {
+    "light": "Passer au thème clair",
+    "dark": "Passer au thème sombre"
+  },
+  "accessibility": {
+    "close": "Fermer",
+    "previousPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "networkErrorTitle": "Connexion interrompue",
+    "networkErrorMessage": "Impossible de joindre le serveur. Vérifiez votre connexion Internet.",
+    "retryConnection": "Réessayer la connexion",
+    "selectOption": "Sélectionner une option",
+    "pagination": "Pagination",
+    "previousPage": "Aller à la page précédente",
+    "nextPage": "Aller à la page suivante",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "morePages": "Pages suivantes",
+    "breadcrumb": "Fil d'Ariane",
+      "helpfulPages": "Pages utiles",
+    "more": "Plus",
+    "previousSlide": "Diapositive précédente",
+    "nextSlide": "Diapositive suivante"
+  },
+  "legalLabels": {
+    "terms": "Conditions légales",
+    "policy": "Politique juridique",
+    "email": "E-mail :",
+    "phone": "Téléphone :",
+    "address": "Adresse :"
+  },
+  "requestForm": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "E-mail",
+    "phone": "Téléphone (WhatsApp de préférence)",
+    "arrivalAirport": "Aéroport d'arrivée",
+    "selectAirport": "Sélectionner un aéroport",
+    "flightNo": "N° de vol",
+    "persons": "Nombre de personnes",
+    "arrivalDate": "Date d'arrivée (JJ/MM/AAAA)",
+    "arrivalTime": "Heure d'arrivée (HH:MM)",
+    "room": "Chambre",
+    "selectRoom": "Sélectionner une chambre",
+    "guests": "Nombre d'hôtes",
+    "periodOfStay": "Durée du séjour",
+    "preferredDate": "Date souhaitée",
+    "destinations": "Destination(s) souhaitée(s)",
+    "specialRequests": "Demandes particulières",
+    "requiredNote": "Indique un champ obligatoire",
+    "errorRequired": "Veuillez renseigner les champs obligatoires. Si le problème persiste, écrivez-nous à",
+    "sending": "Envoi en cours...",
+    "tourButton": "Envoyer la demande de circuit",
+    "tourSuccess": "Merci ! Votre demande de circuit a bien été envoyée.",
+    "bookingButton": "Envoyer la demande de réservation",
+    "bookingSuccess": "Merci ! Votre demande de réservation a bien été envoyée.",
+    "pickupButton": "Transmettre les détails du vol",
+    "pickupSuccess": "Parfait ! Les détails de votre vol nous ont bien été transmis.",
+    "examplePeriod": "ex. : 10 jours"
+  }
+}

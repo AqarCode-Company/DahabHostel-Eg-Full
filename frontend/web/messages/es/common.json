@@ -1,0 +1,97 @@
+{
+  "cookieConsent": {
+    "title": "Valoramos tu privacidad",
+    "description": "Utilizamos cookies para que tu estancia sea más fluida y para comprender cómo los visitantes usan nuestro sitio. Puedes aceptar o rechazar: la decisión es tuya.",
+    "accept": "Aceptar todo",
+    "decline": "Rechazar"
+  },
+  "error": {
+    "eyebrow": "Algo salió mal",
+    "title": "Encontramos un pequeño desvío",
+    "description": "No te preocupes, nuestro equipo sigue aquí. Inténtalo de nuevo o regresa a la comodidad del hostel.",
+    "retry": "Intentar de nuevo",
+    "goHome": "Ir al inicio",
+    "contact": "¿Aún necesitas ayuda? Contáctanos"
+  },
+  "notFound": {
+    "title": "Esta calle no está en nuestro mapa",
+    "description": "La página que buscas ha hecho el check-out. Volvamos al hostel o te guiaremos a un lugar interesante.",
+    "backHome": "Volver al inicio",
+    "contactUs": "Contáctanos"
+  },
+  "contactForm": {
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "requiredNote": "Indica campo obligatorio",
+    "send": "Enviar mensaje",
+    "sending": "Enviando...",
+    "success": "¡Gracias! Tu mensaje ha sido enviado. Nos pondremos en contacto contigo pronto.",
+    "error": "Lo sentimos, ocurrió un error. Por favor contáctanos directamente en"
+  },
+  "loading": {
+    "title": "Estamos preparando tu estancia",
+    "description": "Tu pequeño oasis estará listo en un momento…"
+  },
+  "theme": {
+    "light": "Cambiar al modo claro",
+    "dark": "Cambiar al modo oscuro"
+  },
+  "accessibility": {
+    "close": "Cerrar",
+    "previousPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente",
+    "networkErrorTitle": "Se perdió la conexión",
+    "networkErrorMessage": "No se pudo conectar con el servidor. Comprueba tu conexión a Internet.",
+    "retryConnection": "Reintentar conexión",
+    "selectOption": "Selecciona una opción",
+    "pagination": "Paginación",
+    "previousPage": "Ir a la página anterior",
+    "nextPage": "Ir a la página siguiente",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "morePages": "Más páginas",
+    "breadcrumb": "Ruta de navegación",
+      "helpfulPages": "Páginas útiles",
+    "more": "Más",
+    "previousSlide": "Diapositiva anterior",
+    "nextSlide": "Diapositiva siguiente"
+  },
+  "legalLabels": {
+    "terms": "Términos legales",
+    "policy": "Política legal",
+    "email": "Correo electrónico:",
+    "phone": "Teléfono:",
+    "address": "Dirección:"
+  },
+  "requestForm": {
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "email": "Correo electrónico",
+    "phone": "Teléfono (WhatsApp preferido)",
+    "arrivalAirport": "Aeropuerto de llegada",
+    "selectAirport": "Seleccionar aeropuerto",
+    "flightNo": "Nº de vuelo",
+    "persons": "Nº de personas",
+    "arrivalDate": "Fecha de llegada (DD/MM/AAAA)",
+    "arrivalTime": "Hora de llegada (HH:MM)",
+    "room": "Habitación",
+    "selectRoom": "Seleccionar habitación",
+    "guests": "Nº de huéspedes",
+    "periodOfStay": "Período de estancia",
+    "preferredDate": "Fecha preferida",
+    "destinations": "Destino(s) de interés",
+    "specialRequests": "Peticiones especiales",
+    "requiredNote": "Indica campo obligatorio",
+    "errorRequired": "Por favor completa los campos obligatorios. Si el problema persiste, escríbenos a",
+    "sending": "Enviando...",
+    "tourButton": "Enviar solicitud de tour",
+    "tourSuccess": "¡Gracias! Tu solicitud de tour ha sido enviada.",
+    "bookingButton": "Enviar solicitud de reserva",
+    "bookingSuccess": "¡Gracias! Tu solicitud de reserva ha sido enviada.",
+    "pickupButton": "Enviar datos de traslado",
+    "pickupSuccess": "¡Perfecto! Los datos de tu vuelo han sido enviados.",
+    "examplePeriod": "p. ej., 10 días"
+  }
+}

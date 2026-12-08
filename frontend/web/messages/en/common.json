@@ -1,0 +1,97 @@
+{
+  "cookieConsent": {
+    "title": "We value your privacy",
+    "description": "We use cookies to make your stay smoother and to understand how visitors use our site. You can accept or decline — it's your call.",
+    "accept": "Accept all",
+    "decline": "Decline"
+  },
+  "error": {
+    "eyebrow": "Something went sideways",
+    "title": "We hit a little detour",
+    "description": "Don't worry — our team is still here. Try again or head back to the comfort of the hostel.",
+    "retry": "Try again",
+    "goHome": "Go home",
+    "contact": "Still stuck? Contact us"
+  },
+  "notFound": {
+    "title": "This street isn't on our map",
+    "description": "The page you're looking for has checked out. Let's get you back to the hostel — or point you somewhere interesting.",
+    "backHome": "Back to home",
+    "contactUs": "Contact us"
+  },
+  "contactForm": {
+    "name": "Name",
+    "email": "Email",
+    "subject": "Subject",
+    "message": "Message",
+    "requiredNote": "Indicates required field",
+    "send": "Send Message",
+    "sending": "Sending...",
+    "success": "Thank you! Your message has been sent. We will get back to you soon.",
+    "error": "Sorry, something went wrong. Please email us directly at"
+  },
+  "loading": {
+    "title": "Getting your stay ready",
+    "description": "A little oasis is just a moment away…"
+  },
+  "theme": {
+    "light": "Switch to light mode",
+    "dark": "Switch to dark mode"
+  },
+  "accessibility": {
+    "close": "Close",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "networkErrorTitle": "Connection lost",
+    "networkErrorMessage": "Unable to connect to the server. Please check your internet connection.",
+    "retryConnection": "Retry connection",
+    "selectOption": "Select an option",
+    "pagination": "Pagination",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "previous": "Previous",
+    "next": "Next",
+    "morePages": "More pages",
+    "breadcrumb": "Breadcrumb",
+      "helpfulPages": "Helpful pages",
+    "more": "More",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide"
+  },
+  "legalLabels": {
+    "terms": "Legal terms",
+    "policy": "Legal policy",
+    "email": "Email:",
+    "phone": "Phone:",
+    "address": "Address:"
+  },
+  "requestForm": {
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "email": "Email",
+    "phone": "Phone Number (WhatsApp preferred)",
+    "arrivalAirport": "Arrival Airport",
+    "selectAirport": "Select Airport",
+    "flightNo": "Flight No.",
+    "persons": "No. of Persons",
+    "arrivalDate": "Arrival Date (DD/MM/YYYY)",
+    "arrivalTime": "Arrival Time (HH:MM)",
+    "room": "Room",
+    "selectRoom": "Select Room",
+    "guests": "No. of Guests",
+    "periodOfStay": "Period of Stay",
+    "preferredDate": "Preferred Date",
+    "destinations": "Destination(s) of Interest",
+    "specialRequests": "Special Requests",
+    "requiredNote": "Indicates required field",
+    "errorRequired": "Please complete the required fields. If the problem continues, email us at",
+    "sending": "Sending...",
+    "tourButton": "Send Tour Request",
+    "tourSuccess": "Thank you! Your tour request has been sent.",
+    "bookingButton": "Send Booking Request",
+    "bookingSuccess": "Thank you! Your booking request has been sent.",
+    "pickupButton": "Submit Pickup Details",
+    "pickupSuccess": "Great! Your flight details have been sent to us.",
+    "examplePeriod": "e.g. 10 days"
+  }
+}

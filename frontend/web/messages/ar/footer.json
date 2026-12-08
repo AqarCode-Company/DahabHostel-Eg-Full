@@ -1,0 +1,24 @@
+{
+  "description": "نُزل حائز على جوائز على سطح مبنى تاريخي في قلب وسط القاهرة — واحة هادئة في قلب العاصمة منذ عام 1998.",
+  "columns": {
+    "ourInfo": "معلوماتنا",
+    "ourServices": "خدماتنا",
+    "followUs": "تابعنا"
+  },
+  "links": {
+    "entranceFees": "رسوم الدخول",
+    "airportPickup": "خدمة التوصيل من المطار",
+    "roomRates": "أسعار الغرف",
+    "requestTourPrices": "طلب أسعار الرحلات",
+    "onlineBooking": "الحجز المباشر",
+    "newsBlog": "مدونتنا",
+    "writeReview": "اكتب تقييماً"
+  },
+  "getInTouch": "تواصل معنا",
+  "bookYourRoom": "احجز غرفتك",
+  "talaatHarb": "ميدان طلعت حرب",
+  "rights": "جميع الحقوق محفوظة.",
+  "privacy": "الخصوصية",
+  "terms": "الشروط",
+  "cookies": "ملفات تعريف الارتباط"
+}

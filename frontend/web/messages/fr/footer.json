@@ -1,0 +1,24 @@
+{
+  "description": "Auberge de jeunesse primée sur les toits au cœur du centre-ville du Caire — une petite oasis en ville depuis 1998.",
+  "columns": {
+    "ourInfo": "Nos informations",
+    "ourServices": "Nos services",
+    "followUs": "Suivez-nous"
+  },
+  "links": {
+    "entranceFees": "Tarifs d'entrée",
+    "airportPickup": "Service de navette aéroport",
+    "roomRates": "Tarifs des chambres",
+    "requestTourPrices": "Demander les tarifs des excursions",
+    "onlineBooking": "Réservation en ligne",
+    "newsBlog": "Notre blog",
+    "writeReview": "Laisser un avis"
+  },
+  "getInTouch": "Contactez-nous",
+  "bookYourRoom": "Réservez votre chambre",
+  "talaatHarb": "Place Talaat Harb",
+  "rights": "Tous droits réservés.",
+  "privacy": "Confidentialité",
+  "terms": "Conditions",
+  "cookies": "Gestion des cookies"
+}

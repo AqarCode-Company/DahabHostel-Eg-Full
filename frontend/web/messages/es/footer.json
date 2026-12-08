@@ -1,0 +1,24 @@
+{
+  "description": "Hostel galardonado en la azotea en el corazón del centro de El Cairo — un pequeño oasis en la ciudad desde 1998.",
+  "columns": {
+    "ourInfo": "Nuestra información",
+    "ourServices": "Nuestros servicios",
+    "followUs": "Síguenos"
+  },
+  "links": {
+    "entranceFees": "Precios de entrada",
+    "airportPickup": "Servicio de traslado al aeropuerto",
+    "roomRates": "Tarifas de habitaciones",
+    "requestTourPrices": "Solicitar tarifas de tours",
+    "onlineBooking": "Reserva online",
+    "newsBlog": "Nuestro blog",
+    "writeReview": "Escribir una reseña"
+  },
+  "getInTouch": "Ponte en contacto",
+  "bookYourRoom": "Reserva tu habitación",
+  "talaatHarb": "Plaza Talaat Harb",
+  "rights": "Todos los derechos reservados.",
+  "privacy": "Privacidad",
+  "terms": "Términos",
+  "cookies": "Configuración de cookies"
+}

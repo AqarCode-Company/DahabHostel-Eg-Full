@@ -1,0 +1,16 @@
+{
+  "name": "Dahab Hostel Cairo",
+  "short_name": "Dahab Hostel",
+  "description": "Dahab Hostel Cairo - Your home away from home in downtown Cairo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5199a8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
