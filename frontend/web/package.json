@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "check:schema": "node scripts/check-schema-drift.mjs",
     "i18n:check": "node scripts/check-locales.mjs",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",

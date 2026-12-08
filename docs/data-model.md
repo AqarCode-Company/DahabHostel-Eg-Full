@@ -1,13 +1,14 @@
 # 🗄️ Data model
 
-The database is one Supabase Postgres project, fifteen tables, one `media`
-storage bucket. The DDL in `frontend/web/supabase/` is the source of truth.
+The database is one Supabase Postgres project, sixteen tables, one `media`
+storage bucket. `frontend/web/supabase/complete-setup.sql` is the single source of
+truth for the schema; see Files, in the order you apply them, below.
 
 ## Tables at a glance
 
 | Group | Tables |
 | --- | --- |
-| Catalogue | `rooms`, `tours`, `tour_itinerary`, `tour_gallery`, `fee_groups`, `fee_items`, `gallery`, `blog_posts`, `site_settings` |
+| Catalogue | `rooms`, `tours`, `tour_variants`, `tour_itinerary`, `tour_gallery`, `fee_groups`, `fee_items`, `gallery`, `blog_posts`, `site_settings` |
 | People | `profiles` |
 | Requests | `contact_messages`, `tour_requests`, `booking_requests`, `airport_pickups` |
 | Feedback | `reviews` |
@@ -72,12 +73,33 @@ tables: a form submission must never depend on a catalogue row still existing.
 
 ## Files, in the order you apply them
 
-| File | What it does |
-| --- | --- |
-| `frontend/web/supabase/schema.sql` | the fifteen tables, indexes, triggers |
-| `frontend/web/supabase/complete-setup.sql` | schema + RLS + policies in one pass, for a fresh project |
-| `frontend/web/supabase/migration.sql` | the incremental fixes applied to the live project after the first setup |
-| `frontend/web/supabase/seed.sql` | the catalogue: rooms, 11 tours with itineraries, fees, gallery, settings |
+`complete-setup.sql` is the one supported setup path. It is idempotent: every statement is
+`create ... if not exists`, `add column if not exists` or `on conflict do nothing`, so
+running it again on an existing project applies only what is missing.
+
+| File | What it does | Run it? |
+| --- | --- | --- |
+| `frontend/web/supabase/complete-setup.sql` | every table, index, trigger, RLS policy and the seed data, in one pass | yes, always |
+| `frontend/web/supabase/seed.sql` | the catalogue on its own: rooms, tours, itineraries, fees, gallery, settings | only when you want to re-seed content |
+| `frontend/web/supabase/migration.sql` | the historical first migration; `complete-setup.sql` already contains everything in it | no, kept for the record |
+| `frontend/web/supabase/schema.sql` | the four public form tables only, from before the site had a catalogue | no, kept for the record |
+
+A schema change is one edit in `complete-setup.sql`, plus the Drizzle column that mirrors
+it, in the same pull request. For a column added to a table that already exists, add both
+the column inside `create table if not exists` and an `alter table ... add column if not
+exists` line, so a fresh project and a live one end up identical.
+
+### Keeping Drizzle in step
+
+`frontend/web/drizzle/schema.ts` is the typed mirror the web app imports. It is not the
+source of truth and it is not generated from the SQL, so it drifts when a column lands in
+one and not the other. `frontend/web/scripts/check-schema-drift.mjs` compares the two by
+table and column and exits non-zero on any difference; CI runs it as `pnpm check:schema`
+before the typecheck, so a drifted model fails the pull request instead of the runtime.
+
+```bash
+cd frontend/web && pnpm check:schema
+```
 
 `supabase/scripts/apply-full-migration.mjs` runs a file against the project over the
 session pooler when you have the database password; `supabase/scripts/test-db-connection.mjs`

@@ -806,6 +806,23 @@ insert into public.site_settings (key, value) values
   ('provided_amenities', '["Privates and Dorms","Open 24/7","Safety deposit box","No curfew","Friendly staff","Travel info","Airport pickup service","FREE WiFi","Breakfast","Guest kitchen","Luggage storage","Laundry service"]'::jsonb);
 
 -- ============================================================================
+-- 13. EXISTING PROJECTS: COLUMNS ADDED AFTER THE FIRST SETUP
+-- create table if not exists does nothing to a table that is already there, so a
+-- column added later never reaches a live database unless it also appears here.
+-- That is what broke the API on 2026-12-08: the tours table existed without these
+-- seven columns and every data route answered 500. Keep this list in step with the
+-- create table statements above.
+-- ============================================================================
+alter table public.tours
+  add column if not exists intro text[] default '{}',
+  add column if not exists details_title text,
+  add column if not exists extras text[] default '{}',
+  add column if not exists offer jsonb,
+  add column if not exists meta_title text,
+  add column if not exists meta_description text,
+  add column if not exists meta_keywords text;
+
+-- ============================================================================
 -- ✅ DONE! Verify with:
 --    SELECT 'rooms' as tbl, count(*) FROM rooms
 --    UNION ALL SELECT 'tours', count(*) FROM tours
