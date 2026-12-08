@@ -4,15 +4,15 @@
 
 ```mermaid
 flowchart LR
-    push["git push or pull request"] --> ci["GitHub Actions<br/>typecheck, build, dotnet test"]
-    ci -->|"merge to main"| main["main"]
-    main --> vercel["Vercel<br/>Root Directory frontend/web"]
-    main --> apihost["API host<br/>MonsterASP.NET or Render"]
+    push["push or PR"] --> ci["CI<br/>typecheck, build, test"]
+    ci -->|"merge"| main["main"]
+    main --> vercel["Vercel<br/>frontend/web"]
+    main --> apihost["API host<br/>MonsterASP.NET"]
     vercel --> domain["dahabhostel.com"]
     apihost --> apiurl["api.dahabhostel.com"]
-    vercel -.->|"reads and writes"| supa[("Supabase<br/>Postgres, Storage, Auth")]
+    vercel -.->|"reads and writes"| supa[("Supabase<br/>Postgres + Storage")]
     apihost -.->|"EF Core"| supa
-    dash["Angular dashboard<br/>static host"] -.->|"Bearer JWT"| apiurl
+    dash["Angular dashboard"] -.->|"Bearer JWT"| apiurl
 ```
 
 Three things deploy independently. The database is the shared state; nothing
