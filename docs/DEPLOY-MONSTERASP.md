@@ -162,6 +162,28 @@ a public catalogue and the dashboard calls the same routes, so a hidden document
 protects nothing. Set `Swagger__Enabled=false` and restart to remove both
 `/swagger` and `/openapi/v1.json`.
 
+## The database schema has to be current
+
+The API maps columns itself and runs no migrations at startup, so the database must already
+carry the schema in `frontend/web/supabase/complete-setup.sql`. When it does not, the app still
+starts and `/health` stays 200, but every data route answers 500 and the host log shows the
+missing column, for example `42703: column t.details_title does not exist`. `/health/ready`
+is not enough on its own: it only runs `select 1`.
+
+Check the target database before the first deploy:
+
+```bash
+psql "$API_POSTGRES" -c "\d public.tours"           # intro, details_title, extras, offer, meta_*
+psql "$API_POSTGRES" -c "\d public.tour_variants"
+```
+
+If either is behind, run the missing part of `complete-setup.sql`. Its `create table if not
+exists` and `add column if not exists` statements are idempotent. Applied to project
+`gckokgjotdwfhfxplbwj` on 2026-12-08: the seven `tours` columns and the `tour_variants` table.
+
+The deploy workflow now fails when `/health/ready` or `/api/v1/tours` does not answer 200, so
+this shows up in the run instead of on the site.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
