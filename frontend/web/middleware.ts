@@ -7,6 +7,17 @@ import { routing } from "./app/routing";
 const intlMiddleware = createMiddleware(routing);
 
 export async function middleware(request: NextRequest) {
+  // The live site still routes five legacy tour pages at /tours/<slug>.html.
+  // Send those to the canonical tour page instead of letting the `.html` suffix
+  // fall through to a static-file miss.
+  const legacyTour = request.nextUrl.pathname.match(/^(?:\/(ar|en|fr|es))?\/(?:tours|our-tours)\/(.+)\.html$/);
+  if (legacyTour) {
+    const [, locale, slug] = legacyTour;
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale ?? routing.defaultLocale}/our-tours/${slug}`;
+    return NextResponse.redirect(url, 308);
+  }
+
   // Keep Supabase auth sessions refreshed on every route.
   const supabaseResponse = (await updateSession(request)).response;
 

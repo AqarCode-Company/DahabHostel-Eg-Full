@@ -15,6 +15,7 @@ public class DahabHostelDbContext(DbContextOptions<DahabHostelDbContext> options
     public DbSet<Tour> Tours => Set<Tour>();
     public DbSet<TourItinerary> TourItineraries => Set<TourItinerary>();
     public DbSet<TourGalleryImage> TourGalleryImages => Set<TourGalleryImage>();
+    public DbSet<TourVariant> TourVariants => Set<TourVariant>();
     public DbSet<FeeGroup> FeeGroups => Set<FeeGroup>();
     public DbSet<FeeItem> FeeItems => Set<FeeItem>();
     public DbSet<GalleryImage> GalleryImages => Set<GalleryImage>();
@@ -49,6 +50,7 @@ public class DahabHostelDbContext(DbContextOptions<DahabHostelDbContext> options
             entity.Property(x => x.Notes).HasColumnType("text[]");
             entity.HasMany(x => x.Itinerary).WithOne(x => x.Tour).HasForeignKey(x => x.TourId);
             entity.HasMany(x => x.Gallery).WithOne(x => x.Tour).HasForeignKey(x => x.TourId);
+            entity.HasMany(x => x.Variants).WithOne(x => x.Tour).HasForeignKey(x => x.TourId);
         });
 
         modelBuilder.Entity<FeeGroup>(entity =>

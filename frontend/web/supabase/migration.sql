@@ -152,14 +152,21 @@ create table if not exists public.tours (
   slug text unique not null,
   title text not null,
   card_title text,
-  category text not null check (category in ('history', 'adventure', 'leisure')),
+  category text not null check (category in ('history', 'adventure', 'leisure', 'sub')),
   duration text,
   description text,
+  intro text[] default '{}',
+  details_title text,
   image_url text,
   highlights text[] default '{}',
   inclusions text[] default '{}',
   exclusions text[] default '{}',
   notes text[] default '{}',
+  extras text[] default '{}',
+  offer jsonb,
+  meta_title text,
+  meta_description text,
+  meta_keywords text,
   sort_order int default 0,
   is_active boolean default true,
   created_at timestamptz not null default now(),
@@ -174,6 +181,34 @@ create policy "Anyone can read tours"
 
 create policy "Admins can manage tours"
   on public.tours for all
+  using (
+    public.is_admin()
+  );
+
+-- ============================================================================
+-- 3b. TOUR VARIANTS (bookable options inside one tour, as on the live site)
+-- ============================================================================
+create table if not exists public.tour_variants (
+  id bigint generated always as identity primary key,
+  tour_id bigint not null references public.tours(id) on delete cascade,
+  variant_key text not null,
+  label text not null,
+  details_intro text,
+  details text[] default '{}',
+  details_outro text,
+  gallery jsonb default '[]',
+  sort_order int default 0,
+  unique (tour_id, variant_key)
+);
+
+alter table public.tour_variants enable row level security;
+
+create policy "Anyone can read tour variants"
+  on public.tour_variants for select to anon, authenticated
+  using (true);
+
+create policy "Admins can manage tour variants"
+  on public.tour_variants for all
   using (
     public.is_admin()
   );
