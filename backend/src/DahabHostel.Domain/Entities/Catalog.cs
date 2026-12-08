@@ -1,6 +1,12 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace DahabHostel.Domain.Entities;
+
+// These entities are serialised straight to the API responses, so each
+// child-to-parent navigation is skipped: the tour detail query includes the
+// variants, EF fills their Tour back-reference, and System.Text.Json would then
+// walk Tour -> Variants -> Tour until it gives up mid-response.
 
 [Table("rooms")]
 public class Room
@@ -71,7 +77,7 @@ public class TourVariant
     [Column("gallery", TypeName = "jsonb")] public string? Gallery { get; set; }
     [Column("sort_order")] public int? SortOrder { get; set; }
 
-    public Tour? Tour { get; set; }
+    [JsonIgnore] public Tour? Tour { get; set; }
 }
 
 [Table("tour_itinerary")]
@@ -83,7 +89,7 @@ public class TourItinerary
     [Column("description")] public string Description { get; set; } = string.Empty;
     [Column("sort_order")] public int? SortOrder { get; set; }
 
-    public Tour? Tour { get; set; }
+    [JsonIgnore] public Tour? Tour { get; set; }
 }
 
 [Table("tour_gallery")]
@@ -95,7 +101,7 @@ public class TourGalleryImage
     [Column("caption")] public string? Caption { get; set; }
     [Column("sort_order")] public int? SortOrder { get; set; }
 
-    public Tour? Tour { get; set; }
+    [JsonIgnore] public Tour? Tour { get; set; }
 }
 
 [Table("fee_groups")]
@@ -120,7 +126,7 @@ public class FeeItem
     [Column("is_addon")] public bool? IsAddon { get; set; }
     [Column("sort_order")] public int? SortOrder { get; set; }
 
-    public FeeGroup? Group { get; set; }
+    [JsonIgnore] public FeeGroup? Group { get; set; }
 }
 
 [Table("gallery")]

@@ -61,16 +61,11 @@ It is a plain ASP.NET Core app; pick a host.
 
 ### MonsterASP.NET (free)
 
-1. Publish: `dotnet publish backend/src/DahabHostel.Api -c Release -o publish`.
-2. Upload `publish/` through the panel's file manager or WebDeploy.
-3. Set the four configuration values from
-   [development.md](development.md#environment-variables) as application
-   settings, with `ASPNETCORE_ENVIRONMENT=Production`.
-4. Point the domain at it and set `Cors__AllowedOrigins__0` to the dashboard
-   origin.
+Step by step, with the exact variable names and the checks to run afterwards:
+[DEPLOY-MONSTERASP.md](DEPLOY-MONSTERASP.md).
 
-Free plan: 256 MB RAM, one site. Enough for this API; the connection string must
-keep `Maximum Pool Size` low.
+Free plan: 256 MB RAM, one site, .NET 10 LTS. Enough for this API; the
+connection string must keep `Maximum Pool Size` low.
 
 ### Render, Docker
 

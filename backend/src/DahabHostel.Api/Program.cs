@@ -1,7 +1,9 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using DahabHostel.Api;
 using DahabHostel.Api.Auth;
 using DahabHostel.Api.Endpoints;
+using DahabHostel.Api.OpenApi;
 using DahabHostel.Application.Abstractions;
 using DahabHostel.Application.Catalog;
 using DahabHostel.Application.Dashboard;
@@ -12,9 +14,23 @@ using DahabHostel.Application.Settings;
 using DahabHostel.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Fail fast, and say what is missing in plain words. A host that starts with half
+// its configuration throws later, deep inside EF or the JWT handler, where the
+// message is unreadable.
+var configurationErrors = StartupConfiguration.Validate(builder.Configuration);
+if (configurationErrors.Count > 0)
+{
+    throw new InvalidOperationException(
+        "The API cannot start because required configuration is missing:" + Environment.NewLine +
+        string.Join(Environment.NewLine, configurationErrors.Select(error => "  - " + error)) + Environment.NewLine +
+        "On MonsterASP set these under Scripting -> Environment variables, then restart the application. " +
+        "See docs/DEPLOY-MONSTERASP.md.");
+}
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -34,7 +50,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
 });
 
-builder.Services.AddOpenApi();
+// The OpenAPI document is built in every environment, so the public Swagger UI
+// always describes the API that is actually deployed.
+builder.Services.AddOpenApi("v1", options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>()
+                                 .AddOperationTransformer<BearerOperationTransformer>());
 
 var supabaseUrl = builder.Configuration["Supabase:Url"];
 var jwtSecret = builder.Configuration["Supabase:JwtSecret"];
@@ -77,36 +96,52 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddScoped<IAuthorizationHandler, AdminRoleHandler>();
 
+// Origins come from Cors:AllowedOrigins (Cors__AllowedOrigins__0, __1, ... on the
+// host). Never a wildcard, and never AllowCredentials: the SPA sends a bearer
+// token, not a cookie.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        if (allowedOrigins.Length == 0)
-        {
-            policy.WithOrigins("http://localhost:4200");
-        }
-        else
-        {
-            policy.WithOrigins(allowedOrigins);
-        }
-
-        policy.AllowAnyHeader().AllowAnyMethod();
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
     });
 });
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Liveness: answers without touching the database, so the host's health check
+// stays cheap and cannot flap when Postgres is briefly unreachable.
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "dahabhostel-api" }));
+
+// Readiness: says whether the API can actually reach its database.
+app.MapGet("/health/ready", async (DahabHostelDbContext db, CancellationToken ct) =>
+{
+    var reachable = await db.Database.CanConnectAsync(ct);
+    return reachable
+        ? Results.Ok(new { status = "ready", database = "reachable" })
+        : Results.Json(new { status = "not-ready", database = "unreachable" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
+
+var swaggerEnabled = builder.Configuration.GetValue("Swagger:Enabled", true);
+if (swaggerEnabled)
+{
+    // Public on purpose: the API is a public catalogue and the dashboard talks to
+    // the same routes. Set Swagger__Enabled=false to take the UI and document down.
+    app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.RoutePrefix = "swagger";
+        options.SwaggerEndpoint("/openapi/v1.json", "Dahab Hostel API v1");
+        options.DocumentTitle = "Dahab Hostel API";
+        options.DisplayRequestDuration();
+    });
+}
+
 app.MapPublicEndpoints();
 app.MapAdminEndpoints();
 
