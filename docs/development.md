@@ -23,12 +23,12 @@ cp .env.example .env.local
 # edit .env.local → Supabase URL + publishable key (see README)
 ```
 
-Database (one time): run `frontend/supabase/schema.sql` in the Supabase SQL
+Database (one time): run `frontend/web/supabase/schema.sql` in the Supabase SQL
 editor. Until then the site works, but form submissions will fail.
 
 ## 2. Everyday commands
 
-Run all commands from `frontend/`:
+Run all commands from `frontend/web/`:
 
 | Command | What it does |
 | --- | --- |
@@ -51,7 +51,7 @@ Run all commands from `frontend/`:
   `app/_components/ui/`.
 - Content is **data, not markup**: tours/rooms/gallery/site settings are typed
   modules under `app/_data/`.
-- Path alias: `@/*` → `frontend/*` (see `tsconfig.json`).
+- Path alias: `@/*` → `frontend/web/*` (see `tsconfig.json`).
 
 ### TypeScript
 
@@ -98,7 +98,7 @@ metadata is stripped; `og-cover.jpg` is preserved for social cards.
   explicitly; middleware re-detects from `Accept-Language` at `/`.
 - **Weird image 404?** Run `grep -r "\.jpg" app/` — references should point
   at `.webp` (except `og-cover.jpg`).
-- **Lockfile conflict?** Re-run `pnpm install` in `frontend/`; the lockfile
+- **Lockfile conflict?** Re-run `pnpm install` in `frontend/web/`; the lockfile
   must stay in sync with `pnpm-workspace.yaml` (which holds
   `minimumReleaseAge` and `allowBuilds`).
 

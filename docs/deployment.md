@@ -10,7 +10,7 @@ checkout → setup Node 22 (corepack) → pnpm install --frozen-lockfile
         → pnpm typecheck → pnpm build
 ```
 
-- The build runs in `frontend/` with placeholder Supabase env vars — the
+- The build runs in `frontend/web/` with placeholder Supabase env vars — the
   app compiles without a real backend (forms are simply inert).
 - A red pipeline blocks merges; branch protection should require the
   `CI / build` check.
@@ -66,7 +66,7 @@ Minimal Dockerfile sketch (multi-stage):
 FROM node:22-alpine AS build
 RUN corepack enable
 WORKDIR /app
-COPY frontend/ .
+COPY frontend/web/ .
 RUN pnpm install --frozen-lockfile && pnpm build
 
 FROM node:22-alpine
@@ -86,7 +86,7 @@ CMD ["pnpm", "start"]
 
 ## Supabase
 
-- Schema changes: edit `frontend/supabase/schema.sql` (keep it
+- Schema changes: edit `frontend/web/supabase/schema.sql` (keep it
   idempotent — `create table if not exists`) and re-run it in the SQL
   editor; no app deploy is needed for additive DDL.
 - Rotate keys in Dashboard → Project Settings → API; update the repo secrets

@@ -61,7 +61,7 @@ perf: convert gallery images to WebP
 
 ## 🌍 Translations
 
-- UI strings live in `frontend/messages/<locale>/*.json` — **never** hard-code
+- UI strings live in `frontend/web/messages/<locale>/*.json` — **never** hard-code
   user-facing text in components.
 - When you add a key, add it to **all four** locales (`en`, `ar`, `fr`, `es`).
 - `en` is the source of truth; translate from English, keep placeholders
@@ -69,7 +69,7 @@ perf: convert gallery images to WebP
 
 ## 🖼️ Images
 
-- Drop new images into `frontend/public/images/` and run
+- Drop new images into `frontend/web/public/images/` and run
   `pnpm images:optimize` (see README → *Image pipeline*).
 - Never commit originals over 300 KB; the pipeline produces WebP at the
   original resolution.

@@ -43,9 +43,9 @@ Please include:
 
 In scope:
 
-- The web application in `frontend/` (XSS, CSRF, injection, auth/session
+- The web application in `frontend/web/` (XSS, CSRF, injection, auth/session
   issues, IDOR, open redirects, rate-limit bypass)
-- Supabase RLS policies and the API surface in `frontend/app/api/`
+- Supabase RLS policies and the API surface in `frontend/web/app/api/`
 - The dependency tree (please report via the affected package upstream too)
 
 Out of scope:
@@ -61,7 +61,7 @@ Out of scope:
 - Supabase Row Level Security: anon keys may **insert** form rows only —
   no read or delete grants
 - Security headers on every response (nosniff, frame-origins, referrer
-  policy, permissions policy — see `frontend/next.config.js`)
+  policy, permissions policy — see `frontend/web/next.config.js`)
 - `pnpm` supply-chain defenses: 24 h `minimumReleaseAge` + explicit
   `allowBuilds` review list
 - Secrets live only in `.env.local` (git-ignored); `.env.example` documents
