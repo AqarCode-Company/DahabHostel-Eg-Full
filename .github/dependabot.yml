@@ -3,7 +3,10 @@ updates:
   # JavaScript dependencies: the Next.js app lives in frontend/web, where
   # package.json and pnpm-lock.yaml are, so Dependabot has to look there and
   # not at frontend/.
-  - package-ecosystem: pnpm
+  # Dependabot has no "pnpm" ecosystem: pnpm projects are handled by the npm
+  # ecosystem, pointed at the directory that holds package.json and
+  # pnpm-lock.yaml.
+  - package-ecosystem: npm
     directory: /frontend/web
     schedule:
       interval: weekly
