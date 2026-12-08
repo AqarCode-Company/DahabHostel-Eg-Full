@@ -43,6 +43,7 @@ const config: Config = {
           light: "hsl(var(--brand-light) / <alpha-value>)",
           dark: "hsl(var(--brand-dark) / <alpha-value>)",
           soft: "hsl(var(--brand-soft) / <alpha-value>)",
+          foreground: "hsl(var(--brand-foreground) / <alpha-value>)",
         },
         ink: {
           DEFAULT: "hsl(var(--ink) / <alpha-value>)",

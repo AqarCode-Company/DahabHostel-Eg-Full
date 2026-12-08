@@ -11,14 +11,15 @@
     --font-display: "Sora", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
     --font-arabic: "Noto Sans Arabic", Tahoma, "Segoe UI", Arial, sans-serif;
 
-    --brand: 190 36% 49%;
+    --brand: 190 36% 40%;
     --brand-light: 191 45% 56%;
-    --brand-dark: 190 35% 41%;
+    --brand-dark: 190 35% 39%;
     --brand-soft: 188 48% 95%;
+    --brand-foreground: 0 0% 100%;
 
     --ink: 0 0% 28%;
     --ink-heading: 165 14% 26%;
-    --ink-muted: 172 8% 50%;
+    --ink-muted: 172 8% 42%;
     --ink-subtle: 0 0% 62%;
     --ink-inverse: 0 0% 100%;
 
@@ -42,12 +43,12 @@
     --card-foreground: 0 0% 28%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 28%;
-    --primary: 190 36% 49%;
+    --primary: 190 36% 40%;
     --primary-foreground: 0 0% 100%;
     --secondary: 180 12% 97%;
     --secondary-foreground: 165 14% 26%;
     --muted: 180 12% 97%;
-    --muted-foreground: 172 8% 50%;
+    --muted-foreground: 172 8% 42%;
     --accent: 188 48% 95%;
     --accent-foreground: 190 38% 35%;
     --destructive: 0 72% 51%;
@@ -66,6 +67,7 @@
     --brand-light: 187 55% 68%;
     --brand-dark: 188 42% 46%;
     --brand-soft: 190 32% 16%;
+    --brand-foreground: 200 24% 8%;
 
     --ink: 200 14% 84%;
     --ink-heading: 180 22% 95%;
@@ -234,7 +236,7 @@
   }
 
   .btn-primary {
-    @apply btn bg-brand text-white shadow-glow hover:-translate-y-0.5 hover:bg-brand-dark;
+    @apply btn bg-brand text-brand-foreground shadow-glow hover:-translate-y-0.5 hover:bg-brand-dark;
   }
 
   .btn-outline {
