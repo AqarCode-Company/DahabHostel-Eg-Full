@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Product tokens. One palette, one dark block, so every screen inherits the
+   same colour, line and ring values instead of inventing its own. */
+:root {
+  --canvas: #f4f5f3;
+  --surface: #ffffff;
+  --surface-muted: #f7f8f6;
+  --ink: #121916;
+  --ink-muted: #6f7a74;
+  --line: #e9ece9;
+  --brand: #18865f;
+  --brand-dark: #07563e;
+  --brand-soft: #e4f3ec;
+  --ring: rgba(22, 130, 94, 0.2);
+}
+
+.dark {
+  --canvas: #101613;
+  --surface: #18201c;
+  --surface-muted: #202a25;
+  --ink: #f4f7f4;
+  --ink-muted: #9eaaa2;
+  --line: #2b3931;
+  --brand: #54c79a;
+  --brand-dark: #277c5a;
+  --brand-soft: #183d2f;
+  --ring: rgba(84, 199, 154, 0.25);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-[var(--canvas)] font-sans text-[var(--ink)] antialiased transition-colors duration-300;
+    margin: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-none ring-2 ring-[var(--brand)] ring-offset-2 ring-offset-[var(--canvas)];
+  }
+
+  ::selection {
+    @apply bg-[var(--brand-soft)] text-[var(--brand-dark)];
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-2xl border border-[var(--line)] bg-[var(--surface)] transition-shadow duration-200;
+  }
+
+  .dashboard-card {
+    @apply surface-card min-w-0 p-5 sm:p-6;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand-dark)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand)] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--brand)] hover:text-[var(--brand-dark)] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition focus:border-[var(--brand)] focus:outline-none focus:ring-4 focus:ring-[var(--ring)];
+  }
+
+  .eyebrow {
+    @apply text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--ink-muted)];
+  }
+
+  .icon-button {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--ink)];
+  }
+
+  .page-heading {
+    @apply font-display text-3xl font-bold tracking-[-0.03em] text-[var(--ink)];
+  }
+
+  /* Tables are drawn cell by cell by the data table component, so this only
+     sets the shared rhythm rather than a second visual theme. */
+  .data-table th,
+  .data-table td {
+    @apply align-middle;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-[#c9d0c9] dark:bg-[#3a4a40];
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in {
+  animation: fadeIn 0.35s ease-out both;
+}
+
+/* Tooltip portal is appended to body, outside the component's view. */
+.app-tooltip-portal {
+  @apply pointer-events-none fixed z-[60] max-w-xs rounded-lg bg-[var(--ink)] px-2.5 py-1.5 text-[11px] font-medium text-white shadow-lg;
+}
