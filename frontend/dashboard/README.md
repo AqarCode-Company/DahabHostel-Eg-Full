@@ -67,3 +67,18 @@ src/app/
 
 `docs/` in the repository root covers the API contract (`docs/dashboard-spec.md`)
 and the rest of the platform.
+
+## Deployment
+
+This app is deployed by Vercel from the project `dashboard-dahab`
+(team `real`, Hobby plan).
+
+- Root Directory: `frontend/dashboard`
+- Framework preset: Angular
+- Build command: `npm run build` (output `dist/dahab-admin/browser`)
+- Production branch: `main`
+- Production URL: https://dashboard-dahab.vercel.app
+
+Any push to `main` that changes files under `frontend/dashboard` triggers a
+production deployment. Deployments are skipped when a commit changes nothing
+inside the Root Directory.
