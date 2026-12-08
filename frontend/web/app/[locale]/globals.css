@@ -6,10 +6,10 @@
   :root {
     color-scheme: light;
 
-    /* Keep production builds independent from Google Fonts availability. */
-    --font-sans: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
-    --font-display: "Sora", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
-    --font-arabic: "Noto Sans Arabic", Tahoma, "Segoe UI", Arial, sans-serif;
+    /* Self-hosted faces, declared in app/fonts.css and served from /fonts. */
+    --font-sans: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    --font-display: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    --font-arabic: "IBM Plex Sans Arabic", "IBM Plex Sans", Tahoma, "Segoe UI", Arial, sans-serif;
 
     --brand: 190 36% 40%;
     --brand-light: 191 45% 56%;
@@ -155,13 +155,8 @@
     letter-spacing: 0 !important;
   }
 
-  /* Safe line height for Arabic ascenders, descenders and diacritical marks */
-  [dir="rtl"] .heading-display,
-  [dir="rtl"] h1,
-  [dir="rtl"] h2,
-  [dir="rtl"] h3 {
-    line-height: 1.35;
-  }
+  /* Arabic heading line height and weight live at the end of this file, outside
+     @layer, so they beat the leading-* and font-* utilities on the headings. */
 
   ::selection {
     @apply bg-brand/25 text-ink-heading;
@@ -286,4 +281,34 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-slide-up { animation: none; }
+}
+
+/*
+ * Arabic typography overrides.
+ *
+ * Deliberately outside @layer so they land after Tailwind's utilities: heading
+ * elements carry leading-tight / leading-snug and font-semibold / font-bold
+ * utilities that would otherwise win over a base-layer rule.
+ */
+[dir="rtl"] .heading-display,
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] h5,
+[dir="rtl"] h6 {
+  /* Arabic ascenders, descenders and diacritics need more room than 1.25 tight leading.
+     Card titles are h2-h4 elements in this codebase, so they are covered here. */
+  line-height: 1.35;
+}
+
+/*
+ * IBM Plex Sans Arabic carries more visual weight than the Latin cut at the same
+ * nominal weight, so Arabic display headings sit at 500 and read like Latin 600.
+ * Card titles (h3) and body copy keep their declared weights.
+ */
+[dir="rtl"] .heading-display,
+[dir="rtl"] h1,
+[dir="rtl"] h2 {
+  font-weight: 500;
 }

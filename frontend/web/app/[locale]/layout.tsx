@@ -1,4 +1,5 @@
 import "./globals.css";
+import "../fonts.css";
 import type { Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
