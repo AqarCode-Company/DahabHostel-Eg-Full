@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site, images } from "@/app/_data";
+import { routing } from "@/app/routing";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || site.url;
 
@@ -11,11 +12,21 @@ interface SEOProps {
   ogType?: string;
   canonical?: string;
   locale?: string;
+  /** Path after the locale segment, e.g. "/our-tours/diving". Defaults to "/". */
+  path?: string;
 }
 
-export function generateSEO({ title, description, keywords = [], ogImage = images.homeBanner, canonical, locale = "en" }: SEOProps): Metadata {
-  const fullTitle = `${title} | Dahab Hostel Cairo`;
-  const canonicalUrl = canonical || `${BASE_URL}/${locale}`;
+function localeUrl(locale: string, path: string) {
+  const clean = path === "/" ? "" : `/${path.replace(/^\/+|\/+$/g, "")}`;
+  return `${BASE_URL}/${locale}${clean}`;
+}
+
+export function generateSEO({ title, description, keywords = [], ogImage = images.homeBanner, canonical, locale = "en", path = "/" }: SEOProps): Metadata {
+  const fullTitle = title.includes("Dahab Hostel") ? title : `${title} | Dahab Hostel Cairo`;
+  const canonicalUrl = canonical || localeUrl(locale, path);
+  const languages: Record<string, string> = {};
+  for (const l of routing.locales) languages[l] = localeUrl(l, path);
+  languages["x-default"] = localeUrl(routing.defaultLocale, path);
   return {
     title: fullTitle,
     description,
@@ -23,7 +34,7 @@ export function generateSEO({ title, description, keywords = [], ogImage = image
     authors: [{ name: "Dahab Hostel" }],
     creator: "Dahab Hostel",
     metadataBase: new URL(BASE_URL),
-    alternates: { canonical: canonicalUrl },
+    alternates: { canonical: canonicalUrl, languages },
     openGraph: { title: fullTitle, description, url: canonicalUrl, siteName: site.ogSiteName, images: [{ url: ogImage, width: 1200, height: 630, alt: title }], locale, type: "website" },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [ogImage] },
     robots: { index: true, follow: true },

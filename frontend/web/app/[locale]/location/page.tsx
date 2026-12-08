@@ -7,7 +7,7 @@ import { images, site } from "@/app/_data";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pages.location" });
-  return generateSEO({ title: t("title"), description: t("subtitle"), locale });
+  return generateSEO({ title: t("title"), description: t("subtitle"), locale, path: "/location" });
 }
 
 export default async function LocationPage({ params }: { params: Promise<{ locale: string }> }) {

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { slug, locale } = await params;
   const tour = getLocalizedTour(slug, locale);
   if (!tour) return {};
-  return generateSEO({ title: tour.cardTitle, description: tour.description, locale });
+  return generateSEO({ title: tour.cardTitle, description: tour.description, locale, path: `/our-tours/${slug}` });
 }
 
 export default async function TourDetail({ params }: { params: Promise<{ locale: string; slug: string }> }) {

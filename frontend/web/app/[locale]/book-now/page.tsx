@@ -7,7 +7,7 @@ import { images, site } from "@/app/_data";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pages.bookNow" });
-  return generateSEO({ title: t("title"), description: t("subtitle"), locale });
+  return generateSEO({ title: t("title"), description: t("subtitle"), locale, path: "/book-now" });
 }
 
 export default async function BookNow({ params }: { params: Promise<{ locale: string }> }) {
