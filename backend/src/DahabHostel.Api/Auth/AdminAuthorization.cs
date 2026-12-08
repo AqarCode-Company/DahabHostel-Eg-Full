@@ -1,7 +1,6 @@
 using System.Security.Claims;
-using DahabHostel.Infrastructure;
+using DahabHostel.Application.Abstractions;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
 
 namespace DahabHostel.Api.Auth;
 
@@ -12,22 +11,16 @@ namespace DahabHostel.Api.Auth;
 /// </summary>
 public sealed class AdminRoleRequirement : IAuthorizationRequirement;
 
-public sealed class AdminRoleHandler(DahabHostelDbContext db) : AuthorizationHandler<AdminRoleRequirement>
+public sealed class AdminRoleHandler(IProfileStore profiles) : AuthorizationHandler<AdminRoleRequirement>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, AdminRoleRequirement requirement)
     {
-        var subject = context.User.FindFirstValue("sub");
-
-        if (!Guid.TryParse(subject, out var userId))
+        if (CurrentUser.Id(context.User) is not { } userId)
         {
             return;
         }
 
-        var isAdmin = await db.Profiles
-            .AsNoTracking()
-            .AnyAsync(profile => profile.Id == userId && profile.Role == "admin");
-
-        if (isAdmin)
+        if (await profiles.IsAdminAsync(userId, CancellationToken.None))
         {
             context.Succeed(requirement);
         }

@@ -1,3 +1,5 @@
+using DahabHostel.Application.Abstractions;
+using DahabHostel.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,12 +19,30 @@ public static class DependencyInjection
                 "(host aws-0-<region>.pooler.supabase.com, port 5432, user postgres.<project-ref>).");
         }
 
-        services.AddDbContext<DahabHostelDbContext>(options =>
+        return services.AddInfrastructureCore(options =>
             options.UseNpgsql(connectionString, npgsql =>
             {
                 npgsql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null);
                 npgsql.CommandTimeout(30);
             }));
+    }
+
+    /// <summary>
+    /// Registers the persistence layer without choosing a provider, so tests can
+    /// swap in an in-memory database and the API tests never need Postgres.
+    /// </summary>
+    public static IServiceCollection AddInfrastructureCore(
+        this IServiceCollection services,
+        Action<DbContextOptionsBuilder> configureDatabase)
+    {
+        services.AddDbContext<DahabHostelDbContext>(configureDatabase);
+
+        services.AddScoped<ICatalogStore, EfCatalogStore>();
+        services.AddScoped<IRequestStore, EfRequestStore>();
+        services.AddScoped<IProfileStore, EfProfileStore>();
+        services.AddScoped<IReviewStore, EfReviewStore>();
+        services.AddScoped<ISettingsStore, EfSettingsStore>();
+        services.AddSingleton<IClock, SystemClock>();
 
         return services;
     }

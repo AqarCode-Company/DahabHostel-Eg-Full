@@ -2,6 +2,13 @@ using System.Text;
 using System.Text.Json.Serialization;
 using DahabHostel.Api.Auth;
 using DahabHostel.Api.Endpoints;
+using DahabHostel.Application.Abstractions;
+using DahabHostel.Application.Catalog;
+using DahabHostel.Application.Dashboard;
+using DahabHostel.Application.Profiles;
+using DahabHostel.Application.Requests;
+using DahabHostel.Application.Reviews;
+using DahabHostel.Application.Settings;
 using DahabHostel.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -10,6 +17,17 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Use cases. They only know the Application interfaces; the implementations
+// arrive from Infrastructure.
+builder.Services.AddScoped<CatalogQueryService>();
+builder.Services.AddScoped<AdminCatalogService>();
+builder.Services.AddScoped<RequestSubmissionService>();
+builder.Services.AddScoped<RequestInboxService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<ReviewService>();
+builder.Services.AddScoped<ProfileService>();
+builder.Services.AddScoped<SettingsService>();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -93,3 +111,9 @@ app.MapPublicEndpoints();
 app.MapAdminEndpoints();
 
 app.Run();
+
+/// <summary>
+/// Exposed so the integration tests can host the real pipeline with
+/// WebApplicationFactory.
+/// </summary>
+public partial class Program;
