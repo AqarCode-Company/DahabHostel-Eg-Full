@@ -35,7 +35,9 @@ import { ConfigService } from '../../core/config.service';
 
     <div *ngIf="!loading()" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <article *ngFor="let room of rooms()" class="dashboard-card flex flex-col gap-3 p-0">
-        <div class="relative h-40 w-full overflow-hidden rounded-t-2xl bg-[var(--surface-muted)]">
+        <div
+          class="relative h-40 w-full overflow-hidden rounded-t-2xl bg-[var(--surface-muted)] bg-cover bg-center"
+          style="background-image: url('images/room-placeholder.svg')">
           <span class="absolute inset-0 flex items-center justify-center text-[var(--ink-muted)]">
             <i class="pi pi-image text-2xl"></i>
           </span>
