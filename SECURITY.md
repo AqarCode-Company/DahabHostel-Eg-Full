@@ -1,70 +1,74 @@
-# Security Policy
+# 🔐 Security Policy
 
-## 🔒 Supported versions
+## Supported versions
 
 | Version | Supported |
 | --- | --- |
 | `main` (latest) | ✅ |
-| any tagged release | ✅ while it is the newest release of its major line |
-| older commits / forks | ❌ |
+| the newest tag of a major line | ✅ |
+| older commits and forks | ❌ |
 
-This repository hosts a single web application; security fixes land on `main`
-and ship with the next deployment.
+Fixes land on `main` and ship with the next deployment.
 
-## 📣 Reporting a vulnerability
+## Reporting a vulnerability
 
-**Do not open a public GitHub issue for security vulnerabilities.**
-
-Instead, report privately via one of these channels:
+**Do not open a public issue.** Report privately:
 
 - **GitHub Security Advisories** —
-  [*Report a vulnerability*](https://github.com/RealEstate-Global/DahabHostel-Eg-Full/security/advisories/new)
-  (preferred, encrypted and private)
-- **Email** — the repository owner via
-  [GitHub](https://github.com/RealEstate-Global/DahabHostel-Eg-Full)
+  [Report a vulnerability](https://github.com/AqarCode-Company/DahabHostel-Eg-Full/security/advisories/new)
+  (preferred: private and encrypted)
+- **Email** — the maintainer, through their
+  [GitHub profile](https://github.com/AqarCode-Company)
 
-Please include:
+Please include what the issue is and its impact, the steps to reproduce (URLs,
+payloads), the affected route and locale, and any fix you have in mind.
 
-1. A description of the issue and its impact
-2. Steps to reproduce (PoC, URLs, payloads)
-3. Affected page/route and locale, if applicable
-4. Any suggested fix, if you have one
-
-## ⏱️ What to expect
+## What to expect
 
 | Stage | Target |
 | --- | --- |
 | Acknowledgement | ≤ 48 hours |
 | Initial assessment | ≤ 5 working days |
-| Fix or mitigation plan | ≤ 14 days for high/critical |
-| Public disclosure | coordinated with you after a fix ships |
+| Fix or mitigation plan | ≤ 14 days for high or critical |
+| Public disclosure | coordinated with you after the fix ships |
 
-## 🛡️ Scope & notes
+## Scope
 
 In scope:
 
-- The web application in `frontend/web/` (XSS, CSRF, injection, auth/session
-  issues, IDOR, open redirects, rate-limit bypass)
-- Supabase RLS policies and the API surface in `frontend/web/app/api/`
-- The dependency tree (please report via the affected package upstream too)
+- The site in `frontend/web/`: XSS, CSRF, injection, session and auth issues,
+  IDOR, open redirects, rate-limit bypass.
+- The API in `backend/`: authentication and authorisation bypass, the `Admin`
+  policy, injection through filters or paging, CORS misconfiguration.
+- Supabase RLS policies and the storage bucket's access rules.
+- The dependency trees of both applications.
 
 Out of scope:
 
-- Social engineering, physical attacks, denial-of-service
-- Vulnerabilities in third-party services (Supabase, hosting provider)
-- Issues requiring root/jailbroken access to a developer machine
-- Missing security headers without a demonstrated exploit
+- Social engineering, physical access, denial of service.
+- Vulnerabilities in Supabase or the hosting provider themselves.
+- Issues that need root on a developer machine.
+- A missing header with no demonstrated exploit.
 
-## 🔐 Project hardening already in place
+## How the system is meant to be secure
 
-- Strict TypeScript, ESLint, and a green CI build as merge gates
-- Supabase Row Level Security: anon keys may **insert** form rows only —
-  no read or delete grants
-- Security headers on every response (nosniff, frame-origins, referrer
-  policy, permissions policy — see `frontend/web/next.config.js`)
-- `pnpm` supply-chain defenses: 24 h `minimumReleaseAge` + explicit
-  `allowBuilds` review list
-- Secrets live only in `.env.local` (git-ignored); `.env.example` documents
-  the required keys without values
-- All content and assets are self-hosted — no runtime calls to third-party
-  origins
+The model, in one page: [docs/architecture.md](docs/architecture.md#security-model).
+The short version:
+
+- **Auth** is Supabase Auth. The API validates the bearer token, then requires
+  `profiles.role = 'admin'` for the admin surface, the same column the RLS
+  policies read.
+- **RLS** lets the anon key `INSERT` the four request tables and read the
+  published catalogue, nothing else. The service-role key exists only in the
+  API's configuration.
+- **Headers** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`) are set for every response in
+  `frontend/web/next.config.js`.
+- **Supply chain**: pnpm `minimumReleaseAge: 1440` plus an explicit `allowBuilds`
+  list in `frontend/web/pnpm-workspace.yaml`; Dependabot watches both ecosystems.
+- **Secrets** live in environment variables only. `.env.example` documents the
+  keys with placeholder values; the real files are git-ignored.
+- **Everything is self-hosted**: no runtime call to a third-party origin, no
+  third-party badge or font service in the site.
+
+If you find a gap in any of the above, that is a valid report.

@@ -1,38 +1,34 @@
-## 📝 Summary
+## 📝 What and why
 
-<!-- What does this PR change, and why? Link related issues: Fixes #123 -->
+<!-- What changes, and what problem it solves. Link the issue: Fixes #123 -->
 
-## 🎯 Type of change
+## 🎯 Type
 
-- [ ] 🐛 Bug fix
-- [ ] ✨ New feature / page
+- [ ] 🐛 Fix
+- [ ] ✨ Feature or page
 - [ ] 🌍 Translation
 - [ ] ⚡ Performance
 - [ ] 📝 Documentation
-- [ ] 🛠️ Chore (tooling, CI, dependencies)
+- [ ] 🛠️ Tooling, CI, dependencies
 
-## 🖼️ Screenshots / recording
+## 🖼️ Visual proof
 
-<!-- For visual changes — both light & dark mode if UI is affected -->
+<!-- Anything visual: light and dark, and `ar` as well as `en` if layout changed -->
 
 | Light | Dark |
 | --- | --- |
-| <!-- screenshot --> | <!-- screenshot --> |
+|  |  |
 
-## ✅ Checklist
+## ✅ Checks
 
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
-- [ ] `pnpm build` passes
-- [ ] New/changed strings added to **all four** locales (`en`, `ar`, `fr`, `es`)
-- [ ] New images run through `pnpm images:optimize` (WebP only)
-- [ ] No secrets or `.env.local` content committed
-- [ ] Docs updated (`docs/`, `README.md`) if behaviour changed
+- [ ] `pnpm typecheck` and `pnpm build` pass in `frontend/web`
+- [ ] `dotnet build` and `dotnet test` pass in `backend` (if the API changed)
+- [ ] `pnpm i18n:check` passes and new strings exist in all four locales
+- [ ] New images went through `pnpm images:optimize`
+- [ ] No secrets, no `.env.local`, no service-role key
+- [ ] The docs this changes are updated in this same pull request
+- [ ] Mermaid blocks, if added, render on the pull request page
 
-## 🔍 How to test
+## 🔍 How to review
 
-<!-- Steps a reviewer can follow, e.g.:
-1. `cd frontend && pnpm dev`
-2. Visit http://localhost:3000/en and /ar
-3. …
--->
+<!-- Steps: 1. cd frontend/web && pnpm dev  2. open /en and /ar  3. ... -->

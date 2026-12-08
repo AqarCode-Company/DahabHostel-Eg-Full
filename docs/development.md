@@ -1,111 +1,171 @@
-# 🛠️ Development guide
+# 🛠️ Development
 
-## 0. Prerequisites
+Setup, environment, commands and conventions for both applications. Everything
+here is verified against the repository as it stands; if a command stops
+working, fix this file in the same pull request.
 
-| Tool | Version | Check |
+## Prerequisites
+
+| Tool | Version | Needed for |
 | --- | --- | --- |
-| Node.js | 22 (`.nvmrc`) | `node -v` |
-| pnpm | 12 (pinned in `package.json#packageManager`) | `pnpm -v` |
-| Git | 2.x | `git -v` |
+| Node.js | 22 (`.nvmrc`) | the site |
+| pnpm | 12.14.0 (`package.json#packageManager`) | the site; do not use npm or yarn, the lockfile is pnpm's |
+| .NET SDK | 10.0.x | the API |
+| Git | any | |
+
+No Docker is required for local work. The database is the hosted Supabase
+project; there is no local Postgres in this repo.
+
+## Set up the site
 
 ```bash
-nvm use          # or install Node 22 manually
-corepack enable   # activates the pinned pnpm
-```
-
-## 1. First-time setup
-
-```bash
-git clone https://github.com/RealEstate-Global/DahabHostel-Eg-Full.git
-cd DahabHostel-Eg-Full/frontend
+cd frontend/web
 pnpm install
-cp .env.example .env.local
-# edit .env.local → Supabase URL + publishable key (see README)
+cp .env.example .env.local      # then fill in the two Supabase values
+pnpm dev                        # http://localhost:3000 → redirects to /en
 ```
 
-Database (one time): run `frontend/web/supabase/schema.sql` in the Supabase SQL
-editor. Until then the site works, but form submissions will fail.
+The site runs without the database too: pages fall back to the typed content in
+`app/_data/`, so a missing `NEXT_PUBLIC_SUPABASE_URL` gives a working page with
+static data rather than a crash.
 
-## 2. Everyday commands
-
-Run all commands from `frontend/web/`:
-
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | dev server on http://localhost:3000 |
-| `pnpm build` | production build (`.next/`) |
-| `pnpm start` | serve the production build |
-| `pnpm typecheck` | `tsc --noEmit` — strict, no output on success |
-| `pnpm lint` | ESLint via `next lint` |
-| `pnpm images:optimize` | convert new `public/images/*.{jpg,png}` → WebP |
-| `pnpm images:optimize:clean` | …then delete the original sources |
-| `node scripts/optimize-images.mjs --dry-run` | preview the pipeline, write nothing |
-| `node scripts/optimize-images.mjs --fix-refs` | also rewrite code references to `.webp` |
-
-## 3. Project conventions
-
-### Files & folders
-
-- Routes live in `app/[locale]/…`; shared layout/nav in `app/_components/`.
-- Feature components → `app/_components/dahab/`; generic primitives →
-  `app/_components/ui/`.
-- Content is **data, not markup**: tours/rooms/gallery/site settings are typed
-  modules under `app/_data/`.
-- Path alias: `@/*` → `frontend/web/*` (see `tsconfig.json`).
-
-### TypeScript
-
-- `strict: true`, no `any` in exported signatures.
-- Prefer `as const` content objects so literals are narrowed.
-
-### Styling
-
-- Utility-first Tailwind; shared tokens (colors, radii, spacing) come from
-  `tailwind.config.ts` — don't hard-code hex values in components.
-- Dark mode is the default aesthetic: always verify both themes.
-
-### Translations
-
-1. Add the key to `messages/en/<ns>.json` first (source of truth).
-2. Copy it to `ar`, `fr`, `es` with translated values.
-3. Keep ICU placeholders (`{name}`, `{count}`) byte-identical.
-4. Never concatenate translated fragments in code.
-
-### Commits & PRs
-
-Follow [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — Conventional Commits,
-green `typecheck` + `lint` + `build` before opening a PR.
-
-## 4. Working with images
+## Set up the API
 
 ```bash
-# 1. drop originals into public/images/
-cd frontend
-pnpm images:optimize -- --dry-run   # inspect the plan
-pnpm images:optimize                # write .webp files
-pnpm images:optimize:clean          # remove originals once satisfied
+cd backend
+cp .env.example .env            # connection string, Supabase URL, CORS
+dotnet run --project src/DahabHostel.Api    # http://localhost:5084
+curl -s localhost:5084/health
 ```
 
-Rules the script enforces: highest-resolution source wins for duplicate
-stems; graphics/logos get quality 90–92; EXIF orientation is applied before
-metadata is stripped; `og-cover.jpg` is preserved for social cards.
+In development the API reads `appsettings.Development.json` and the environment.
+`dotnet user-secrets` works too, with `ConnectionStrings:Postgres` as the key.
 
-## 5. Debugging tips
+## Environment variables
 
-- **Form didn't save?** Check `.env.local` values and that `schema.sql` was
-  run; RLS rejects anything except anon `INSERT`.
-- **Wrong language?** Delete the `NEXT_LOCALE` cookie or visit `/{locale}/…`
-  explicitly; middleware re-detects from `Accept-Language` at `/`.
-- **Weird image 404?** Run `grep -r "\.jpg" app/` — references should point
-  at `.webp` (except `og-cover.jpg`).
-- **Lockfile conflict?** Re-run `pnpm install` in `frontend/web/`; the lockfile
-  must stay in sync with `pnpm-workspace.yaml` (which holds
-  `minimumReleaseAge` and `allowBuilds`).
+One table, both applications. The `.env.example` files carry the same list and
+are the copy-paste source.
 
-## 6. Repository hygiene
+### Site — `frontend/web/.env.local`
 
-- Never commit `.env.local`, `.next/`, `node_modules/`, `*.tsbuildinfo`.
-- Root files (`.editorconfig`, `.gitattributes`, `.nvmrc`, `.gitignore`)
-  apply everywhere — keep them intact.
-- Replit/platform-specific files do not belong in this repo; CI and docs are
-  the source of truth for how the app runs.
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | project URL, `https://<ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | the publishable (anon) key; safe in the browser because RLS guards every table |
+| `NEXT_PUBLIC_BASE_URL` | no | canonical origin for `sitemap.xml` and Open Graph; defaults to `https://dahabhostel.com` |
+| `DATABASE_URL` | no | Postgres connection string, used only by the `scripts/` maintenance jobs and Drizzle; the site never reads it at runtime |
+
+Use the **session pooler** (port `5432`) for `DATABASE_URL`. The transaction
+pooler (`6543`) does not support the session features the scripts and EF Core
+need.
+
+### API — `backend/.env` or environment
+
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `ConnectionStrings__Postgres` | yes | session-pooler connection string; add `;Maximum Pool Size=20;No Reset On Close=true` for pgbouncer |
+| `Supabase__Url` | yes | project URL, used for the JWKS endpoint on newer projects |
+| `Supabase__JwtSecret` | legacy only | project JWT secret; leave empty on projects with asymmetric signing keys |
+| `Cors__AllowedOrigins__0` | yes | the dashboard origin, `http://localhost:4200` locally |
+| `ASPNETCORE_URLS` | no | bind address; the launch profile uses `5084` |
+
+Never commit either file. `.env.local` and `.env` are ignored; the examples are
+not.
+
+## Commands
+
+### Site (`frontend/web`)
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` | dev server on `3000` |
+| `pnpm build` | production build; run it before pushing |
+| `pnpm start` | serve the built app |
+| `pnpm typecheck` | `tsc --noEmit`, zero errors expected |
+| `pnpm lint` | ESLint via `next lint` |
+| `pnpm i18n:check` | fails if any locale is missing a key present in `en` |
+| `pnpm db:generate` / `db:push` / `db:migrate` / `db:studio` | Drizzle Kit against `DATABASE_URL` |
+| `pnpm images:optimize` | WebP conversion for `public/images/` |
+
+### API (`backend`)
+
+| Command | Does |
+| --- | --- |
+| `dotnet build DahabHostel.sln` | must stay at zero warnings |
+| `dotnet test DahabHostel.sln` | 47 tests: 16 domain, 23 application, 8 api |
+| `dotnet run --project src/DahabHostel.Api` | start the API |
+| `dotnet ef dbcontext scaffold` | regenerate entities from the live database if a table changes |
+
+The tests need no database: `DahabHostel.TestSupport` supplies in-memory stores.
+
+### Maintenance scripts (`frontend/web/scripts`)
+
+Run with `node`, not through pnpm, because they read `DATABASE_URL` directly.
+
+| Script | Does |
+| --- | --- |
+| `apply-full-migration.mjs` | applies a `.sql` file to the project |
+| `test-db-connection.mjs` | prints whether the connection string works |
+| `assign-admin.mjs` | sets `profiles.role = 'admin'` for one user |
+| `fix-rls.mjs` | re-applies the RLS policies |
+| `check-dups.mjs`, `check-data-dups.mjs` | report duplicate catalogue rows |
+| `check-locales.mjs` | the same check as `pnpm i18n:check` |
+| `upload-images-to-supabase.mjs` | pushes local images to the `media` bucket |
+| `optimize-images.mjs` | resizes and converts to WebP |
+
+## Conventions
+
+**Files and code**
+
+- Server components by default; `'use client'` only where state or an event
+  handler needs it.
+- Imports use the `@/` alias, never `../../..`.
+- Files `kebab-case`, components `PascalCase`, one component per file.
+- No `any`. Types come from `app/_data/` modules or `utils/supabase/`.
+- Server actions live in `app/actions/` and are the only place that writes.
+
+**Styling**
+
+- Tailwind utilities with the tokens in `tailwind.config.ts`; no new hex values
+  in components.
+- `cn()` from `lib/utils` for conditional classes.
+- Radix primitives in `app/_components/ui/` stay unstyled wrappers.
+
+**Text and translation**
+
+- Every user-visible string goes through `next-intl`, never inline.
+- Namespaces: `nav`, `footer`, `legal`, `common`, `auth`, `confirmation`,
+  `pages` — one file per namespace per locale in `messages/<locale>/`.
+- Write the English string first, then `ar`, `fr`, `es`; `pnpm i18n:check` must
+  pass.
+- Arabic is RTL. Test any layout change in `ar` before opening a pull request.
+
+**Images**
+
+- WebP, in `public/images/`, named `kebab-case`.
+- Always `next/image` with explicit `width`/`height` or `fill`.
+- Descriptive `alt` from the translation file, never the file name.
+
+## Tests and gates
+
+Before a pull request, in this order:
+
+```bash
+cd frontend/web && pnpm typecheck && pnpm i18n:check && pnpm build
+cd backend && dotnet build DahabHostel.sln && dotnet test DahabHostel.sln
+```
+
+CI runs the same set on every push and pull request (`.github/workflows/ci.yml`).
+A backend change also rebuilds the site, because the Vercel project has no
+Ignored Build Step; that is wasted minutes, not a failure.
+
+## Troubleshooting
+
+| Symptom | Cause |
+| --- | --- |
+| `pnpm install` rewrites the lockfile | wrong pnpm version; check `packageManager` |
+| Pages render with static content only | `.env.local` missing or the Supabase URL is wrong |
+| `42P01 relation does not exist` from a script | the SQL was never applied to that project |
+| API returns `401` with a fresh token | `Supabase__JwtSecret` set on a project that signs with JWKS, or the reverse |
+| API returns `403` | the token is valid but `profiles.role` is not `admin` |
+| Drizzle Kit hangs | `DATABASE_URL` points at the transaction pooler; use `5432` |

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" width="720" height="120" role="img" aria-label="Dunes at sunset">
+  <title>Dunes at sunset</title>
+  <style>
+    .bg   { fill: #fdf7ee; }
+    .sun  { fill: #d9691a; }
+    .dune1{ fill: #282868; }
+    .dune2{ fill: #282868; opacity: .55; }
+    .dune3{ fill: #e81820; opacity: .25; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg   { fill: #12122a; }
+      .sun  { fill: #ffa53d; }
+      .dune1{ fill: #b9bcf5; }
+      .dune2{ fill: #8b8fdd; opacity: .45; }
+      .dune3{ fill: #ff6b6f; opacity: .22; }
+    }
+
+    .rise { animation: rise 9s ease-in-out infinite alternate; transform-origin: center; }
+    .drift{ animation: drift 14s ease-in-out infinite alternate; }
+
+    @keyframes rise  { from { transform: translateY(4px); } to { transform: translateY(-4px); } }
+    @keyframes drift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rise, .drift { animation: none; }
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="720" height="120" rx="14"/>
+  <circle class="sun rise" cx="360" cy="58" r="26"/>
+  <g class="drift">
+    <path class="dune2" d="M0 96c60-18 104 6 168-4s96-26 164-14 112 26 176 16 96-16 152-8 60 8 60 8v26H0Z"/>
+    <path class="dune1" d="M0 106c72-14 120 4 186-2s110-16 178-8 118 18 182 12 108-10 174-4v16H0Z"/>
+    <path class="dune3" d="M0 114c96-8 150 2 232 0s152-8 236-4 156 6 252 2v8H0Z"/>
+  </g>
+</svg>

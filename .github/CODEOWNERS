@@ -1,12 +1,13 @@
-# Default owners for everything in the repository.
-* @RealEstate-Global/maintainers
+# Default owner for everything in the repository.
+#
+# AqarCode-Company has no team with write access to this repository yet, and
+# organisation members get Read from the base permission, so a team handle
+# here would be silently ignored. Once a team exists with Write access, add it
+# to the organisation and switch these lines to it, for example
+#   * @AqarCode-Company/maintainers
+* @instinct-bot
 
-# DevOps / CI changes need a second pair of eyes.
-/.github/ @RealEstate-Global/maintainers
-/docs/ @RealEstate-Global/maintainers
-
-# Frontend application code.
-/frontend/ @RealEstate-Global/maintainers
-
-# Planned backend (design docs only for now).
-/backend/ @RealEstate-Global/maintainers
+/.github/ @instinct-bot
+/docs/ @instinct-bot
+/frontend/ @instinct-bot
+/backend/ @instinct-bot
