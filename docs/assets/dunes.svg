@@ -2,7 +2,7 @@
   <title>Dunes at sunset</title>
   <style>
     .bg   { fill: #fdf7ee; }
-    .sun  { fill: #f08820; }
+    .sun  { fill: #d9691a; }
     .dune1{ fill: #282868; }
     .dune2{ fill: #282868; opacity: .55; }
     .dune3{ fill: #e81820; opacity: .25; }
