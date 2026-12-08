@@ -52,3 +52,25 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  backend:
+    name: dotnet build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore DahabHostel.sln
+
+      - name: Build
+        run: dotnet build DahabHostel.sln --no-restore -c Release
