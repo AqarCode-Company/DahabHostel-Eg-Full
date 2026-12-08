@@ -1,12 +1,13 @@
 # Default owner for everything in the repository.
-* @AqarCode-Company/maintainers
+#
+# AqarCode-Company has no team with write access to this repository yet, and
+# organisation members get Read from the base permission, so a team handle
+# here would be silently ignored. Once a team exists with Write access, add it
+# to the organisation and switch these lines to it, for example
+#   * @AqarCode-Company/maintainers
+* @instinct-bot
 
-# CI, templates and workflows.
-/.github/ @AqarCode-Company/maintainers
-
-# Documentation.
-/docs/ @AqarCode-Company/maintainers
-
-# The two applications and the API.
-/frontend/ @AqarCode-Company/maintainers
-/backend/ @AqarCode-Company/maintainers
+/.github/ @instinct-bot
+/docs/ @instinct-bot
+/frontend/ @instinct-bot
+/backend/ @instinct-bot
