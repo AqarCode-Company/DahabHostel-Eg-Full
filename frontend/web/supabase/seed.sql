@@ -17,247 +17,108 @@ insert into public.rooms (name, slug, price_egp, price_label, description, categ
 
 -- ============================================================================
 -- TOURS
+--
+-- Mirrors dahabhostel.com field for field: one row per tour (the five legacy
+-- `.html` slugs are category 'sub' detail pages), with the bookable options in
+-- public.tour_variants.
 -- ============================================================================
-insert into public.tours (slug, title, card_title, category, duration, description, image_url, highlights, inclusions, exclusions, notes, sort_order) values
-  ('giza-pyramids', 'Giza Pyramids & Sphinx', 'Giza Pyramids & Sphinx; Day trip (Very Popular)', 'history', 'Day trip',
-   'The Giza Necropolis stands on the Giza Plateau, on the outskirts of Cairo, Egypt. The complex includes the three Great Pyramids and the massive Great Sphinx, 25 km southwest of Cairo city center. The Great Pyramid is the only remaining monument of the Seven Wonders of the Ancient World.',
-   '/images/tours--giza.webp',
-   ARRAY['Giza Pyramids and Sphinx area', 'Sakkara (The Step Pyramid) area', 'Memphis Museum', 'Dahshour (The Red Pyramid)'],
-   ARRAY['Full day trip transportation with a private car and English speaking driver', 'Entrance fees to touristic sites (optional add-on)'],
-   ARRAY['Tourist guides are optional for an extra charge (English, French, Spanish and German available)', 'Personal expenses and extras not mentioned'],
-   ARRAY['This tour starts early in the morning and ends in the afternoon.', 'All sights open at 8:00 AM and close at 4:00 PM; times are flexible upon request.', 'Special Offer 2026: this tour is FREE when you book our 4 Nights Aswan, Luxor & Abu Simbel or 3 Nights Aswan, Luxor with Nile Cruise tours.'],
+insert into public.tours (slug, title, card_title, category, duration, description, intro, details_title, image_url, inclusions, exclusions, notes, extras, offer, meta_title, meta_description, meta_keywords, sort_order) values
+  ('giza-pyramids', 'Giza Pyramids; Day trip', 'Giza Pyramids and Sphinx', 'history', 'Day trip',
+   'The Giza Necropolis stands on the Giza Plateau, on the outskirts of Cairo, Egypt. complex of ancient monuments includes the three pyramids known as the Great Pyramids, along with the massive sculpture known as the Great Sphinx. It is located 25 km southwest of Cairo city center. One of the monuments, the Great Pyramid of Giza, is the only remaining monument of the Seven Wonders of the Ancient World.',
+   ARRAY['The Giza Necropolis stands on the Giza Plateau, on the outskirts of Cairo, Egypt. complex of ancient monuments includes the three pyramids known as the Great Pyramids, along with the massive sculpture known as the Great Sphinx.', 'It is located 25 km southwest of Cairo city center. One of the monuments, the Great Pyramid of Giza, is the only remaining monument of the Seven Wonders of the Ancient World.']::text[], 'Tour Details', '/images/tours--giza.webp',
+   ARRAY['Full day trip transportation with a private car and English speaking driver']::text[], ARRAY['Entrance fees to touristic sites.']::text[], ARRAY['This tour starts early in the morning, ends afternoon.', 'Times are flexible upon your request, but please note that all sights open at 8:00 AM and close at 4:00 PM)']::text[], ARRAY['Tourist guides are optional for an extra charge (English, French, Spanish and German languages available)']::text[],
+   '{"title": "Special Offer 2026", "parts": ["This tour is available for FREE when you book our best selling ", {"text": "4 Nights, 5 Days; Aswan, Luxor & Abu Simbel"}, " or ", {"text": "3 Nights; 4 Days; Aswan, Luxor with Nile Cruise", "slug": "3-nights-4-days-aswan-luxor-with-nile-cruise"}]}'::jsonb, 'Giza Pyramids & Sphinx | The best deals in Egypt! Cheap Budget Tours Trips to Egypt! Traveling to Egypt!Book your Tour Now!', 'The Giza Necropolis stands on the Giza Plateau, on the outskirts of Cairo, Egypt. complex of ancient monuments includes the three pyramids known as the Great Pyramids, along with the massive sculpture known as the Great Sphinx', 'dahab, hostel, hotel, cheap, cairo, egypt, good, great, deal, bed, breakfast, lodge, accommodation, safe, downtown, central, location, friendly, staff, oasis, terrace, garden, outdoor, fun, atmosphere, travel, tahrir, guide, giza, pyramids, sphinx, tour,',
    1),
-
-  ('giza-grand-egyptian-museum', 'Giza Pyramids & Grand Egyptian Museum', 'Giza Pyramids & Grand Egyptian Museum', 'history', 'Day trip',
-   'Combine the Giza Pyramids and Sphinx with the Grand Egyptian Museum (GEM), the largest archaeological museum in the world, home to the complete collection of Tutankhamun''s treasures.',
-   '/images/tours--giza.webp',
-   ARRAY['Giza Pyramids and Sphinx', 'Grand Egyptian Museum', 'Grand Staircase', 'Tutankhamun galleries'],
-   ARRAY['Private car and English speaking driver', 'GEM tickets booked for you'],
-   ARRAY['Tourist guides optional for an extra charge', 'Personal expenses'],
-   ARRAY['All sights open at 8:00 AM and close at 4:00 PM.'],
+  ('aswan-luxor-abu-simbel', 'Aswan, Luxor and Abu Simbel', 'Aswan, Luxor and Abu Simbel', 'history', '',
+   'Luxor has frequently been characterized as the "world''s greatest open air museum", as the ruins of the temple complexes at Karnak and Luxor stand within the modern city. Immediately opposite, across the Nile River, lie the monuments, temples and tombs on the West Bank Necropolis, which include the Valley of the Kings and Valley of the Queens. Thousands of international tourists arrive annually to visit these monuments.',
+   ARRAY['Luxor has frequently been characterized as the "world''s greatest open air museum", as the ruins of the temple complexes at Karnak and Luxor stand within the modern city. Immediately opposite, across the Nile River, lie the monuments, temples and tombs on the West Bank Necropolis, which include the Valley of the Kings and Valley of the Queens.', 'Thousands of international tourists arrive annually to visit these monuments.']::text[], '', '/images/tours--aswan.webp',
+   '{}', '{}', '{}', '{}',
+   '{"title": "Special Offer 2026", "parts": ["Book our best selling Aswan, Luxor and Abu Simbel with Nile Cruise; ", {"text": "3 Nights, 4 Days", "slug": "3-nights-4-days-aswan-luxor-with-nile-cruise"}, " Now and get FREE ", {"text": "Giza Pyramids; Daytrip", "slug": "giza-pyramids"}, " and FREE hot air balloon ride in Luxor"]}'::jsonb, 'Aswan, Luxor & Abu Simbel with Nile Cruise | The best deals in Egypt! Cheap Budget Tours Trips to Egypt! Traveling to Egypt!Book your Tour Now!', 'Luxor has frequently been characterized as the "world''s greatest open air museum", as the ruins of the temple complexes at Karnak and Luxor stand within the modern city. Immediately opposite, across the Nile River, lie the monuments, temples and tombs on', 'dahab, hostel, hotel, cheap, cairo, egypt, good, great, deal, bed, breakfast, lodge, accommodation, safe, downtown, central, location, friendly, staff, oasis, terrace, garden, outdoor, fun, atmosphere, travel, tahrir, guide, pyramids, sphinx, tour, luxor,',
    2),
-
-  ('islamic-coptic-cairo', 'Islamic & Coptic Cairo', 'City tour (Islamic and Coptic Cairo); Day trip', 'history', 'Day trip',
-   'Islamic Cairo is part of central Cairo noted for its historically important mosques and monuments, overlooked by the Cairo Citadel. Coptic Cairo was a stronghold for Christianity until the Islamic era.',
-   '/images/tours--islamic.webp',
-   ARRAY['The Citadel of Saladin (El-Qala)', 'Mohamed Ali Alabaster Mosque', 'Mosque of Amr Ibn Al As', 'Sultan Hassan Madrassa and Mosque', 'The Hanging Church', 'Church of St. Sergius (Abu Serga)', 'The Synagogue of Ben Ezra'],
-   ARRAY['Transportation', 'Professional tour guide'],
-   ARRAY['Entrance fees to sites', 'Personal expenses'],
-   ARRAY['Times are flexible upon request.'],
+  ('islamic-coptic-cairo', 'City tour (Islamic and Coptic Cairo); Day trip', 'Islamic and Coptic Cairo', 'history', 'Day trip',
+   'Islamic Cairo is a part of central Cairo noted for its historically important mosques and other Islamic monuments. It is overlooked by the Cairo Citadel. Islamic Cairo, also referred to as Medieval Cairo or Fatimid Cairo, the economic and administrative capital was in nearby Fustat. Coptic Cairo, part of old Cairo, was a stronghold for Christianity in Egypt until the Islamic era, though most of the current buildings of the churches in Coptic Cairo were built after the Muslim conquest of Egypt.',
+   ARRAY['Islamic Cairo is a part of central Cairo noted for its historically important mosques and other Islamic monuments. It is overlooked by the Cairo Citadel. Islamic Cairo, also referred to as Medieval Cairo or Fatimid Cairo, the economic and administrative capital was in nearby Fustat.', 'Coptic Cairo, part of old Cairo, was a stronghold for Christianity in Egypt until the Islamic era, though most of the current buildings of the churches in Coptic Cairo were built after the Muslim conquest of Egypt.']::text[], 'Tour details', '/images/tours--islamic.webp',
+   ARRAY['Full day trip transportation with a private car and English speaking driver']::text[], ARRAY['Entrance fees to touristic sites.']::text[], ARRAY['This tour starts early in the morning, ends afternoon.', 'Times are flexible upon your request, but please note that all sights open at 8:00 AM and close at 4:00 PM)']::text[], ARRAY['Tourist guides are optional for an extra charge (English, French, Spanish and German languages available)']::text[],
+   null, 'Islamic & Coptic Cairo | The best deals in Egypt! Cheap Budget Tours Trips to Egypt! Traveling to Egypt!Book your Tour Now!', 'Islamic Cairo is a part of central Cairo noted for its historically important mosques and other Islamic monuments. It is overlooked by the Cairo Citadel. Islamic Cairo, also referred to as Medieval Cairo or Fatimid Cairo, the economic and administrative c', 'dahab, hostel, hotel, cheap, cairo, egypt, good, great, deal, bed, breakfast, lodge, accommodation, safe, downtown, central, location, friendly, staff, oasis, terrace, garden, outdoor, fun, atmosphere, travel, tahrir, guide, giza, pyramids, sphinx, tour,',
    3),
-
-  ('alexandria', 'Alexandria', 'Alexandria; Day trip', 'history', 'Day trip',
-   'As Egypt''s second largest city, Alexandria has plenty to see and do. We offer a one day tour for those short on time but still wanting to see all that they can.',
-   '/images/tours--alexandria.webp',
-   ARRAY['Qaitbay Citadel', 'El Morsi Abu El Abais Mosque', 'The Library of Alexandria', 'Pompeii''s Pillar', 'Montaza beach and palace'],
-   ARRAY['Full day private driver'],
-   ARRAY['Entrance fees', 'Guide (optional)', 'Personal expenses'],
-   ARRAY['Long day trip — approximately 6 AM to 10 PM.'],
+  ('bahareya-oasis-white-desert', 'Bahareya Oasis, White desert', 'Bahareya Oasis (White desert)', 'adventure', '',
+   'The white desert has a white, cream color and has massive chalk rock formations that have been created as a result of occasional sandstorms in the area. The white desert is such a beautiful location for camping trips. A night under the stars in the White Desert is an experience never forgotten. As the sky turns pink then deepest fiery orange, the rock-shapes fade and silence is all around.',
+   ARRAY['The white desert has a white, cream color and has massive chalk rock formations that have been created as a result of occasional sandstorms in the area. The white desert is such a beautiful location for camping trips.', 'A night under the stars in the White Desert is an experience never forgotten. As the sky turns pink then deepest fiery orange, the rock-shapes fade and silence is all around.']::text[], '', '/images/tours--bahareya.webp',
+   '{}', '{}', '{}', '{}',
+   null, 'Bahareya Oasis (White Desert) | The best deals in Egypt! Cheap Budget Tours Trips to Egypt! Traveling to Egypt!Book your Tour Now!', 'The white desert has a white, cream color and has massive chalk rock formations that have been created as a result of occasional sandstorms in the area. The white desert is such a beautiful location for camping trips.     A night under the stars in th', 'dahab, hostel, hotel, cheap, cairo, egypt, good, great, deal, bed, breakfast, lodge, accommodation, safe, downtown, central, location, friendly, staff, oasis, terrace, garden, outdoor, fun, atmosphere, travel, tahrir, guide, pyramids, sphinx, tour, luxor,',
    4),
-
-  ('aswan-luxor-abu-simbel', 'Aswan, Luxor & Abu Simbel', '3 Nights, 4 Days; Aswan, Luxor & Abu Simbel with Nile Cruise (Best Seller)', 'history', '3 Nights, 4 Days',
-   'Our best selling Nile Cruise. Luxor is known as the world''s greatest open air museum. Book now and get a FREE Giza Pyramids day trip and a FREE hot air balloon ride in Luxor.',
-   '/images/tours--aswan.webp',
-   ARRAY['Karnak & Luxor Temples', 'Valley of the Kings', 'Abu Simbel', 'Philae Temple', 'Hot air balloon in Luxor'],
-   ARRAY['Pickups and transfers as mentioned', '1st class train tickets Cairo - Luxor and Aswan - Cairo', 'English speaking Egyptologist guide', '3 nights on 5-star Nile Cruise including all meals', 'All taxes and service charge'],
-   ARRAY['Entrance fees to sites', 'Beverages on the cruise', 'Any extras not mentioned'],
-   ARRAY['Upgrade to sleeper train: 100 USD per person in a double cabin, including dinner and breakfast.', 'Tour available every day; sightseeing in small groups.', 'Reach us on +201090400310 for inquiries during your trip.'],
+  ('alexandria', 'Alexandria; Day trip', 'Alexandria', 'adventure', 'Day trip',
+   'As Egypt’s second largest city Alexandria has plenty to see and do. We offer a one day tour for those short on time but still want to see all that they can. Early in the morning our driver will come to pick you up from reception. You will have the driver for the whole day and he will take you to see a number of sights before returning back to Cairo in the evening.',
+   ARRAY['As Egypt’s second largest city Alexandria has plenty to see and do. We offer a one day tour for those short on time but still want to see all that they can.', 'Early in the morning our driver will come to pick you up from reception. You will have the driver for the whole day and he will take you to see a number of sights before returning back to Cairo in the evening.']::text[], '', '/images/tours--alexandria.webp',
+   ARRAY['Full day trip transportation with a private car and English speaking driver']::text[], ARRAY['Entrance fees to touristic sites.']::text[], ARRAY['This tour starts early in the morning, ends afternoon.']::text[], '{}',
+   null, 'Alexandria', 'Luxor has frequently been characterized as the "world''s greatest open air museum", as the ruins of the temple complexes at Karnak and Luxor stand within the modern city. Immediately opposite, across the Nile River, lie the monuments, temples and tombs on', 'dahab, hostel, hotel, cheap, cairo, egypt, good, great, deal, bed, breakfast, lodge, accommodation, safe, downtown, central, location, friendly, staff, oasis, terrace, garden, outdoor, fun, atmosphere, travel, tahrir, guide, pyramids, sphinx, tour, luxor,',
    5),
-
-  ('aswan-luxor-hostels-budget-trip', 'Aswan, Luxor Hostels & Felucca Budget Trip', '3 Nights, 4 Days; Aswan, Abu Simbel, Felucca & Luxor Hostels Budget Trip', 'adventure', '3 Nights, 4 Days',
-   'Budget 3 nights, 4 days trip from Cairo: Aswan, Abu Simbel, a night on a felucca and Luxor, staying in hostels. Night bus and transfers included.',
-   '/images/tours--aswan.webp',
-   ARRAY['Philae Temple', 'Abu Simbel', 'Felucca overnight', 'Karnak & Luxor Temples', 'Valley of the Kings'],
-   ARRAY['1 night in an Aswan hostel and 1 night in a Luxor hostel', '1 night on a traditional felucca with lunch, dinner and breakfast', 'All transportation for scheduled tours', 'Professional tour guides (except Abu Simbel)'],
-   ARRAY['Entrance fees (paid by card at each site)', 'Meals and drinks not mentioned', 'Personal expenses'],
-   ARRAY['Abu Simbel departure at 4 AM, return to Aswan around noon.', 'Itinerary subject to minor changes depending on local conditions.'],
+  ('dahab-red-sea', 'Dahab (Red Sea); 2 Nights, 3 Days', 'Dahab, Red sea', 'adventure', '2 Nights, 3 Days',
+   'Departure from Cairo at midnight by Local Bus or Private air-conditioned bus to Dahab city. It takes around 8-9 Hrs.',
+   ARRAY['Departure from Cairo at midnight by Local Bus or Private air-conditioned bus to Dahab city. It takes around 8-9 Hrs.']::text[], '', '/images/tours--dahab.webp',
+   ARRAY['Snorkeling equipment is included in the price.', 'Transportations are included in the price.']::text[], ARRAY['Entrance fees to Blue hole "10 USD/person".', 'Meals not mentioned in the itinerary.']::text[], '{}', '{}',
+   null, 'Dahab (Red Sea) | The best deals in Egypt! Cheap Budget Tours Trips to Egypt! Traveling to Egypt!Book your Tour Now!', 'Dahab is considered to be one of the Sinai''s most treasured diving destinations. The nearby Blue Hole and Canyon are internationally famous dive spots. Snorkeling is also a popular activity with many reefs immediately adjacent to waterfront hotels. With i', 'dahab, hostel, hotel, cheap, cairo, egypt, good, great, deal, bed, breakfast, lodge, accommodation, safe, downtown, central, location, friendly, staff, oasis, terrace, garden, outdoor, fun, atmosphere, travel, tahrir, guide, giza, pyramids, sphinx, tour',
    6),
-
-  ('bahareya-oasis-white-desert', 'Bahareya Oasis, White and Black Deserts', 'Bahareya Oasis (White Desert); 2 Nights, 3 Days (Great Value for Money)', 'adventure', '1 or 2 Nights',
-   'The White Desert has massive chalk rock formations created by occasional sandstorms. A night under the stars here is an experience never forgotten, as the sky turns pink then fiery orange.',
-   '/images/tours--bahareya.webp',
-   ARRAY['4x4 Jeep Safari', 'White Desert camping', 'Crystal Mountain', 'Black Desert', 'Bedouin BBQ dinner'],
-   ARRAY['1 night camp-style hotel', '1 night camping in the White Desert', '4x4 Jeep Safari', 'Bedouin BBQ dinner', 'English speaking driver'],
-   ARRAY['Extras not mentioned', 'Optional tour guides', 'Drinks'],
-   ARRAY['Tour starts early in the morning from Cairo.', 'Sightseeing in small groups.'],
+  ('siwa-oasis', 'Siwa Oasis; 2 Nights, 3 Days', 'Siwa Oasis', 'adventure', '2 Nights, 3 Days',
+   'You will be picked up from Dahab Hostel''s reception and travel by night bus from Cairo to Siwa Oasis for a three-day adventure of nature, history and desert safari. On the last day, a night bus takes you back to Cairo.',
+   ARRAY['You will be picked up from Dahab Hostel''s reception and travel by night bus from Cairo to Siwa Oasis for a three-day adventure of nature, history and desert safari. On the last day, a night bus takes you back to Cairo.']::text[], '', '/images/7f5e910fdb3056ca3aba57fbdcf2a476.webp',
+   ARRAY['Round-trip night bus between Cairo and Siwa', 'Accommodation in a hostel (2 nights)', '3 breakfasts and 2 traditional Siwan dinners (Day 1 and Day 2)', 'Transportation to sightseeing as mentioned in the itinerary', '4x4 jeep desert safari with sandboarding']::text[], ARRAY['Entrance fees to touristic sites']::text[], ARRAY['This is a shared tour package. The order of activities may vary depending on group availability and the number of participants.', 'The desert safari may take place on any of the three days. All activities are included, but the schedule is flexible.']::text[], '{}',
+   null, 'Siwa Oasis Tour from Cairo 2 Nights, 3 Days | Dahab Hostel', 'Join our 2 nights, 3 days Siwa Oasis trip from Cairo by bus: salt lakes, Cleopatra Spring, Shali Fortress, Oracle Temple, desert safari and hot springs.', '',
    7),
-
-  ('dahab-red-sea', 'Dahab (Red Sea)', 'Dahab (Red Sea); 2 Nights, 3 Days', 'adventure', '2 Nights, 3 Days',
-   'One of Sinai''s most treasured diving destinations. The Blue Hole and Canyon are internationally famous dive spots.',
-   '/images/tours--dahab.webp',
-   '{}', '{}', '{}', '{}',
+  ('3-nights-4-days-aswan-luxor-hostels-budget-trip', 'Aswan, Abu Simbel, Felucca & Luxor Hostels Budget Trip; 3 Nights, 4 Days', 'Aswan, Abu Simbel, Felucca & Luxor Hostels Budget Trip; 3 Nights, 4 Days', 'sub', '3 Nights, 4 Days',
+   'Departure from Cairo at night by bus at 8 PM; our representative will be waiting for you, you will be transferred to the hostel, our representative will explain the program in details and the places to be visited which is as follows:',
+   ARRAY['Departure from Cairo at night by bus at 8 PM; our representative will be waiting for you, you will be transferred to the hostel, our representative will explain the program in details and the places to be visited which is as follows:']::text[], '', '/images/tours--aswan.webp',
+   ARRAY['1 night accommodation in an Aswan hostel and 1 night in a Luxor hostel', '1 night on board a traditional felucca, with lunch and dinner on Day 2 and breakfast on Day 3', 'Transportation for all scheduled tours and to and from the sightseeing locations mentioned in the itinerary', 'Transfer from the felucca arrival point (Aqaba Port) to Luxor', 'Professional tour guides for all sightseeing tours, except Abu Simbel']::text[], ARRAY['Entrance fees to all temples and archaeological sites mentioned in the itinerary', 'Tour guide at Abu Simbel Temple', 'Meals and drinks not specifically mentioned in the inclusions', 'Personal expenses and any additional services not mentioned in the package inclusions']::text[], ARRAY['Abu Simbel departure is at 4:00 AM, with the return to Aswan expected around 12:00 PM.', 'Entrance fees are not included and must be paid separately by card at each site.', 'The itinerary is subject to minor changes depending on local conditions and transportation schedules.']::text[], '{}',
+   null, 'Aswan, Luxor Hostels & Felucca Trip, 3 Nights | Dahab Hostel', 'Budget 3 nights, 4 days trip from Cairo: Aswan, Abu Simbel, a night on a felucca and Luxor, staying in hostels. Night bus and transfers included.', '',
    8),
-
-  ('siwa-oasis', 'Siwa Oasis', 'Siwa Oasis Tour from Cairo, 2 Nights 3 Days', 'adventure', '2 Nights, 3 Days',
-   'Salt lakes, Cleopatra Spring, Shali Fortress, Oracle Temple, desert safari and hot springs.',
-   '/images/7f5e910fdb3056ca3aba57fbdcf2a476.webp',
-   '{}', '{}', '{}', '{}',
+  ('3-nights-4-days-aswan-luxor-with-nile-cruise', 'Aswan, Luxor with Nile Cruise; 3 Nights, 4 Days', 'Aswan, Luxor with Nile Cruise; 3 Nights, 4 Days', 'sub', '3 Nights, 4 Days',
+   '',
+   '{}', '', '/images/tours--aswan.webp',
+   '{}', ARRAY['Entrance fees to the mentioned sites', 'Beverages on the Nile Cruise boat', 'Any extras not mentioned in the itinerary (e.g.: food, drinks)']::text[], ARRAY['This tour is available to start every day.', 'The sightseeing activities are organized in small groups', 'Excursions, Cruise Sailing; arrivals/departures times at each stop is subject to minor changes, Any updates will always be shown at the Lobby of the cruise. You can always reach out to us on +201090400310 for any inquiries during your trip.']::text[], ARRAY['Upgrade to Sleeper Train (roundtrip tickets): 100 USD/person - in a Double cabin. The upgrade includes dinner and breakfast on the train, excludes any beverages.']::text[],
+   '{"title": "Special Offer 2026", "parts": ["Book this tour Now and get FREE ", {"text": "Giza Pyramids; Daytrip", "slug": "giza-pyramids"}, " and FREE hot air balloon ride in Luxor."]}'::jsonb, '', '', '',
    9),
-
-  ('aswan-luxor-nile-cruise', 'Aswan & Luxor with Nile Cruise', 'Aswan, Luxor with Nile Cruise; 3 Nights, 4 Days', 'history', '3 Nights, 4 Days',
-   'A 5-star Nile cruise from Luxor or Aswan with hot air balloon ride and Abu Simbel.',
-   '/images/tours--aswan.webp',
-   '{}', '{}', '{}', '{}',
+  ('2-nights-3-days-aswan-luxor--abu-simbel', 'Aswan, Luxor & Abu Simbel 2 Nights, 3 Days', 'Aswan, Luxor & Abu Simbel 2 Nights, 3 Days', 'sub', '',
+   'Departure from Cairo at night by 1st class train at 10 PM (12 hrs. trip to Aswan); our representative will be waiting for you, holding a sign with your name, you will be transferred to the Hotel, our representative will explain the program in details and the places to be visited which is as follows:',
+   ARRAY['Departure from Cairo at night by 1st class train at 10 PM (12 hrs. trip to Aswan); our representative will be waiting for you, holding a sign with your name, you will be transferred to the Hotel, our representative will explain the program in details and the places to be visited which is as follows:']::text[], '', '/images/tours--aswan.webp',
+   ARRAY['Pick ups and transfers as mentioned', 'Trips to the mentioned sites (excluding entrance fees)', '1st class train tickets (sitting train): Cairo – Aswan & Luxor – Cairo', 'English speaking Egyptologist guide for the sights in Aswan & Luxor', '1 night accommodation in a 3*hotel in Aswan, including breakfast', '1 night accommodation in Luxor in 3* hotel, including breakfast', 'All taxes and service charge']::text[], ARRAY['Entrance fees to the mentioned sites', 'Egyptologist in Abu Simbel', 'Any extras not mentioned in the itinerary (e.g.: food, drinks)']::text[], ARRAY['This tour is available to start every day.', 'The sightseeing activities are organized in small groups']::text[], ARRAY['Upgrade to Sleeper Train (roundtrip tickets): 100 USD/person - in a Double cabin. The upgrade includes dinner and breakfast on the train, excludes any beverages.', 'Upgrade to 4* or 5* hotel available on request.']::text[],
+   null, '', '', '',
    10),
-
-  ('aswan-luxor-hotels', 'Aswan, Luxor & Abu Simbel Hotels', 'Aswan, Luxor & Abu Simbel 2 Nights, 3 Days', 'history', '2 Nights, 3 Days',
-   'Classic 3-day trip by 1st class train staying in 3-star hotels.',
-   '/images/tours--aswan.webp',
-   '{}', '{}', '{}', '{}',
-   11);
+  ('1-night-2-days-bahareya-oasis-white-desert', 'Bahareya Oasis (White Desert); 1 Night, 2 Days', 'Bahareya Oasis (White Desert); 1 Night, 2 Days', 'sub', '1 Night, 2 Days',
+   'Departure from Cairo early in the morning by bus or microbus to Bahareya Oasis (around 4 hrs). Upon arrival the 4x4 Jeep tour starts early afternoon and you head into the vast desert for an unforgettable overnight camping adventure in the White Desert.',
+   ARRAY['Departure from Cairo early in the morning by bus or microbus to Bahareya Oasis (around 4 hrs). Upon arrival the 4x4 Jeep tour starts early afternoon and you head into the vast desert for an unforgettable overnight camping adventure in the White Desert.']::text[], '', '/images/tours--bahareya.webp',
+   ARRAY['Pickups and transfers as mentioned', '4x4 Jeep Safari tour in the White & Black Deserts', '1 night camping in the White Desert', 'Bedouin BBQ dinner and breakfast', 'English speaking driver', 'All taxes and service charge']::text[], ARRAY['Entrance fees to touristic sites', 'Any extras not mentioned in the itinerary (e.g.: drinks)']::text[], ARRAY['This tour starts early in the morning from Cairo.', 'The sightseeing activities are organized in small groups.']::text[], ARRAY['Upgrade to private transportation available on request.', 'Tourist guides are optional for an extra charge (English, French, Spanish and German languages available).']::text[],
+   null, '', '', '',
+   11),
+  ('2-nights-3-days-bahareya-oasis-white-desert', 'Bahareya Oasis (White Desert); 2 Nights, 3 Days', 'Bahareya Oasis (White Desert); 2 Nights, 3 Days', 'sub', '2 Nights, 3 Days',
+   'Departure from Cairo early in the morning by bus or microbus to Bahareya Oasis (around 4 hrs). This extended version gives you a full day to explore the oasis and its hot springs before heading into the White Desert for an overnight camping adventure.',
+   ARRAY['Departure from Cairo early in the morning by bus or microbus to Bahareya Oasis (around 4 hrs). This extended version gives you a full day to explore the oasis and its hot springs before heading into the White Desert for an overnight camping adventure.']::text[], '', '/images/tours--bahareya.webp',
+   ARRAY['Pickups and transfers as mentioned', '4x4 Jeep Safari tour in the White & Black Deserts', '1 night accommodation in a camp-style hotel in Bahareya, including dinner and breakfast', '1 night camping in the White Desert', 'Bedouin BBQ dinner and breakfast', 'English speaking driver', 'All taxes and service charge']::text[], ARRAY['Bus / microbus tickets to and from Bahareya Oasis', 'Entrance fees to touristic sites', 'Any extras not mentioned in the itinerary (e.g.: drinks)']::text[], ARRAY['This tour starts early in the morning from Cairo.', 'The sightseeing activities are organized in small groups.']::text[], ARRAY['Upgrade to private transportation available on request.', 'Tourist guides are optional for an extra charge (English, French, Spanish and German languages available).']::text[],
+   null, '', '', '',
+   12);
 
 -- ============================================================================
--- TOUR ITINERARIES
+-- TOUR VARIANTS
 -- ============================================================================
--- Giza Pyramids
-insert into public.tour_itinerary (tour_id, day_label, description, sort_order)
-select t.id, 'Full day',
-  'You will be picked up from Dahab Hostel''s reception early morning by our English speaking driver, and transferred to the Giza Pyramids and Sphinx area, Sakkara (The Step Pyramid) area, Memphis Museum and Dahshour (The Red Pyramid). The driver waits for you until you finish sightseeing and brings you back to the hostel.',
-  1
+insert into public.tour_variants (tour_id, variant_key, label, details_intro, details, details_outro, gallery, sort_order)
+select t.id, 'classic', 'Giza Pyramids, Saqqara, Memphis & Dahshur', 'You will be picked up from Dahab hostel''s reception early morning by our English speaking driver, and you will be transferred to;',
+  ARRAY['Giza Pyramids and Sphinx area', 'Sakkara (The Step Pyramid) area', 'Memphis Museum', 'Dahshour (The Red Pyramid)']::text[], 'The driver waits for you until you finish all your site seeing and brings you back to the hostel.',
+  '[{"src": "/images/tours--giza-1.webp", "caption": "Pyramids of Giza"}, {"src": "/images/tours--giza-2.webp", "caption": "Sakkara Pyramid"}, {"src": "/images/tours--giza-3.webp", "caption": "Red Pyramid, Dahshour"}, {"src": "/images/tours--giza-4.webp", "caption": "Red Pyramid, Dahshour"}, {"src": "/images/tours--giza-5.webp", "caption": "Bent Pyramid, Dahshour"}, {"src": "/images/tours--giza-6.webp", "caption": "Memphis Museum"}]'::jsonb, 1
 from public.tours t where t.slug = 'giza-pyramids';
-
--- Giza + GEM
-insert into public.tour_itinerary (tour_id, day_label, description, sort_order)
-select t.id, 'Full day',
-  'Morning visit to the Giza Pyramids and Sphinx, followed by the Grand Egyptian Museum. Grand Egyptian Museum tickets are sold online only for a set time slot; we will book it for you when you join our tour.',
-  1
-from public.tours t where t.slug = 'giza-grand-egyptian-museum';
-
--- Islamic & Coptic Cairo
-insert into public.tour_itinerary (tour_id, day_label, description, sort_order)
-select t.id, 'Full day',
-  'A guided city tour through Islamic Cairo (the Citadel, Mohamed Ali Mosque, Ibn Tulun Mosque, Sultan Hassan Mosque) and Coptic Cairo (the Hanging Church, Abu Serga, Ben Ezra Synagogue, St. Barbara Church).',
-  1
-from public.tours t where t.slug = 'islamic-coptic-cairo';
-
--- Alexandria
-insert into public.tour_itinerary (tour_id, day_label, description, sort_order)
-select t.id, 'Full day',
-  'Early in the morning our driver will pick you up from reception. You will have the driver for the whole day to see a number of sights before returning to Cairo in the evening.',
-  1
-from public.tours t where t.slug = 'alexandria';
-
--- Aswan Luxor Abu Simbel (Nile Cruise)
-insert into public.tour_itinerary (tour_id, day_label, description, sort_order)
-select t.id, v.day_label, v.description, v.sort_order
-from public.tours t,
-(values
-  ('Day 1', 'Check in to the 5-star Nile cruise; visit Karnak and Luxor Temples on the East Bank. Overnight on board.', 1),
-  ('Day 2', 'Free hot air balloon ride, then the West Bank: Valley of the Kings, Temple of Queen Hatshepsut and Colossi of Memnon. Sail towards Aswan.', 2),
-  ('Day 3', 'Visit the Temple of Horus in Edfu and the Temple of Sobek in Kom Ombo. Continue to Aswan.', 3),
-  ('Day 4', 'Abu Simbel, Philae Temple and the Aswan High Dam. Evening train back to Cairo.', 4)
-) as v(day_label, description, sort_order)
-where t.slug = 'aswan-luxor-abu-simbel';
-
--- Aswan Luxor Budget Trip
-insert into public.tour_itinerary (tour_id, day_label, description, sort_order)
-select t.id, v.day_label, v.description, v.sort_order
-from public.tours t,
-(values
-  ('Day 1', 'Depart Cairo by bus at 8 PM. Visit Philae Temple in Aswan; overnight in the Aswan hostel.', 1),
-  ('Day 2', 'At 4 AM transfer to Abu Simbel. Return around 1 PM, then a traditional felucca sailing with lunch and dinner; overnight under the stars.', 2),
-  ('Day 3', 'Arrive Aqaba Port around 7 AM, transfer to Luxor. Explore Karnak and Luxor Temples; overnight in the Luxor hostel.', 3),
-  ('Day 4', 'Visit the Valley of the Kings, Colossi of Memnon and Hatshepsut Temple; night bus back to Cairo.', 4)
-) as v(day_label, description, sort_order)
-where t.slug = 'aswan-luxor-hostels-budget-trip';
-
--- Bahareya
-insert into public.tour_itinerary (tour_id, day_label, description, sort_order)
-select t.id, v.day_label, v.description, v.sort_order
-from public.tours t,
-(values
-  ('Day 1', 'Depart Cairo by bus to Bahareya Oasis (about 4 hrs). Transfer to a camp-style hotel, lunch, then a local village tour, sand dunes, English Mountain, Flower Stone, Salt Lake and hot springs.', 1),
-  ('Day 2', '4x4 Jeep Safari: hot water spring, Bedouin villages, Akabat Desert dunes and Crystal Mountain. Camp overnight in the White Desert with a Bedouin BBQ dinner under the stars.', 2),
-  ('Day 3', 'After breakfast, visit the Black Desert with its dark cones and rocks. Return to Cairo around 5 PM.', 3)
-) as v(day_label, description, sort_order)
-where t.slug = 'bahareya-oasis-white-desert';
-
--- ============================================================================
--- TOUR GALLERY IMAGES
--- ============================================================================
--- Giza Pyramids
-insert into public.tour_gallery (tour_id, image_url, caption, sort_order)
-select t.id, v.url, v.caption, v.sort_order
-from public.tours t,
-(values
-  ('/images/tours--giza-1.webp', 'Pyramids of Giza', 1),
-  ('/images/tours--giza-2.webp', 'Sakkara Pyramid', 2),
-  ('/images/tours--giza-3.webp', 'Red Pyramid, Dahshour', 3),
-  ('/images/tours--giza-4.webp', 'Bent Pyramid, Dahshour', 4)
-) as v(url, caption, sort_order)
-where t.slug = 'giza-pyramids';
-
--- Giza + GEM
-insert into public.tour_gallery (tour_id, image_url, caption, sort_order)
-select t.id, v.url, v.caption, v.sort_order
-from public.tours t,
-(values
-  ('/images/tours--gem-1.webp', 'The Grand Egyptian Museum', 1),
-  ('/images/tours--gem-2.webp', 'Colossus of Ramses II, GEM atrium', 2),
-  ('/images/tours--gem-3.webp', 'The Grand Staircase, GEM', 3),
-  ('/images/tours--gem-6.webp', 'View of the Pyramids of Giza from the GEM', 4)
-) as v(url, caption, sort_order)
-where t.slug = 'giza-grand-egyptian-museum';
-
--- Islamic & Coptic Cairo
-insert into public.tour_gallery (tour_id, image_url, caption, sort_order)
-select t.id, v.url, v.caption, v.sort_order
-from public.tours t,
-(values
-  ('/images/tours--islamic-1.webp', 'Mohamed Ali (Alabaster) Mosque at the Citadel', 1),
-  ('/images/tours--islamic-5.webp', 'Inside Sultan Hassan Mosque', 2),
-  ('/images/tours--islamic-7.webp', 'Entrance of the Hanging Church Basilica', 3),
-  ('/images/tours--islamic-8.webp', 'Ibn Tulun Mosque', 4)
-) as v(url, caption, sort_order)
-where t.slug = 'islamic-coptic-cairo';
-
--- Aswan Luxor Nile Cruise
-insert into public.tour_gallery (tour_id, image_url, caption, sort_order)
-select t.id, v.url, v.caption, v.sort_order
-from public.tours t,
-(values
-  ('/images/tours--aswan-1.webp', 'Pillars of Karnak Temple, Luxor', 1),
-  ('/images/tours--aswan-2.webp', 'Abu Simbel', 2),
-  ('/images/tours--aswan-7.webp', '5-Star Nile Cruise', 3),
-  ('/images/tours--aswan-13.webp', 'Valley of the Kings, Luxor West Bank', 4)
-) as v(url, caption, sort_order)
-where t.slug = 'aswan-luxor-abu-simbel';
-
--- Aswan Budget
-insert into public.tour_gallery (tour_id, image_url, caption, sort_order)
-select t.id, v.url, v.caption, v.sort_order
-from public.tours t,
-(values
-  ('/images/tours--aswan-5.webp', 'Feluccas on the Nile in magical Aswan', 1),
-  ('/images/tours--aswan-6.webp', 'Nile in Aswan', 2),
-  ('/images/tours--aswan-10.webp', 'Colossi of Memnon, Luxor', 3),
-  ('/images/tours--aswan-12.webp', 'Philae Temple, Aswan', 4)
-) as v(url, caption, sort_order)
-where t.slug = 'aswan-luxor-hostels-budget-trip';
-
--- White Desert
-insert into public.tour_gallery (tour_id, image_url, caption, sort_order)
-select t.id, v.url, v.caption, v.sort_order
-from public.tours t,
-(values
-  ('/images/tours--wd-1.webp', 'The White Desert', 1),
-  ('/images/tours--wd-2.webp', 'The Black Desert', 2),
-  ('/images/tours--wd-3.webp', 'Chalky rock formations', 3),
-  ('/images/tours--wd-5.webp', '4x4 Jeep Safari', 4),
-  ('/images/tours--wd-7.webp', 'Crystal Mountain', 5)
-) as v(url, caption, sort_order)
-where t.slug = 'bahareya-oasis-white-desert';
-
--- Dahab
-insert into public.tour_gallery (tour_id, image_url, caption, sort_order)
-select t.id, v.url, v.caption, v.sort_order
-from public.tours t,
-(values
-  ('/images/tours--dahab-1.webp', 'Dahab City', 1),
-  ('/images/tours--dahab-3.webp', 'The famous Blue Hole', 2),
-  ('/images/tours--dahab-6.webp', 'Red Sea corals', 3)
-) as v(url, caption, sort_order)
-where t.slug = 'dahab-red-sea';
+insert into public.tour_variants (tour_id, variant_key, label, details_intro, details, details_outro, gallery, sort_order)
+select t.id, 'gem', 'Giza Pyramids & Grand Egyptian Museum', 'You will be picked up from Dahab hostel''s reception early morning by our English speaking driver, and you will be transferred to;',
+  ARRAY['Giza Pyramids and Sphinx area', 'The Grand Egyptian Museum (GEM)']::text[], 'The driver waits for you until you finish all your site seeing and brings you back to the hostel.',
+  '[{"src": "/images/tours--gem-1.webp", "caption": "The Grand Egyptian Museum"}, {"src": "/images/tours--gem-2.webp", "caption": "Colossus of Ramses II, GEM atrium"}, {"src": "/images/tours--gem-3.webp", "caption": "The Grand Staircase, GEM"}, {"src": "/images/tours--gem-4.webp", "caption": "Statue of King Akhenaten on the Grand Staircase, GEM"}, {"src": "/images/tours--gem-5.webp", "caption": "The Hanging Obelisk, GEM"}, {"src": "/images/tours--gem-6.webp", "caption": "View of the Pyramids of Giza from the GEM"}]'::jsonb, 2
+from public.tours t where t.slug = 'giza-pyramids';
+insert into public.tour_variants (tour_id, variant_key, label, details_intro, details, details_outro, gallery, sort_order)
+select t.id, 'luxor', 'Starting in Luxor', '',
+  '{}', '',
+  '[]'::jsonb, 1
+from public.tours t where t.slug = '3-nights-4-days-aswan-luxor-with-nile-cruise';
+insert into public.tour_variants (tour_id, variant_key, label, details_intro, details, details_outro, gallery, sort_order)
+select t.id, 'aswan', 'Starting in Aswan', '',
+  '{}', '',
+  '[]'::jsonb, 2
+from public.tours t where t.slug = '3-nights-4-days-aswan-luxor-with-nile-cruise';
 
 -- ============================================================================
 -- ENTRANCE FEES

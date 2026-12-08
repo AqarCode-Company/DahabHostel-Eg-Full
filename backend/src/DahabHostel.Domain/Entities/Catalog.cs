@@ -36,6 +36,13 @@ public class Tour
     [Column("inclusions")] public string[] Inclusions { get; set; } = [];
     [Column("exclusions")] public string[] Exclusions { get; set; } = [];
     [Column("notes")] public string[] Notes { get; set; } = [];
+    [Column("intro")] public string[] Intro { get; set; } = [];
+    [Column("details_title")] public string? DetailsTitle { get; set; }
+    [Column("extras")] public string[] Extras { get; set; } = [];
+    [Column("offer", TypeName = "jsonb")] public string? Offer { get; set; }
+    [Column("meta_title")] public string? MetaTitle { get; set; }
+    [Column("meta_description")] public string? MetaDescription { get; set; }
+    [Column("meta_keywords")] public string? MetaKeywords { get; set; }
     [Column("sort_order")] public int? SortOrder { get; set; }
     [Column("is_active")] public bool? IsActive { get; set; }
     [Column("created_at")] public DateTimeOffset CreatedAt { get; set; }
@@ -43,6 +50,28 @@ public class Tour
 
     public List<TourItinerary> Itinerary { get; set; } = [];
     public List<TourGalleryImage> Gallery { get; set; } = [];
+    public List<TourVariant> Variants { get; set; } = [];
+}
+
+/// <summary>
+/// A bookable option inside one tour, mirroring the live site's `variants[]`
+/// (for example "Giza Pyramids, Saqqara, Memphis & Dahshur" vs the Grand
+/// Egyptian Museum option).
+/// </summary>
+[Table("tour_variants")]
+public class TourVariant
+{
+    [Column("id")] public long Id { get; set; }
+    [Column("tour_id")] public long TourId { get; set; }
+    [Column("variant_key")] public string VariantKey { get; set; } = string.Empty;
+    [Column("label")] public string Label { get; set; } = string.Empty;
+    [Column("details_intro")] public string? DetailsIntro { get; set; }
+    [Column("details")] public string[] Details { get; set; } = [];
+    [Column("details_outro")] public string? DetailsOutro { get; set; }
+    [Column("gallery", TypeName = "jsonb")] public string? Gallery { get; set; }
+    [Column("sort_order")] public int? SortOrder { get; set; }
+
+    public Tour? Tour { get; set; }
 }
 
 [Table("tour_itinerary")]

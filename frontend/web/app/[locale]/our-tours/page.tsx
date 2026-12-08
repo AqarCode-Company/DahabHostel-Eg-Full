@@ -22,9 +22,12 @@ export default async function OurTours({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "pages.tours" });
   const href = (p: string) => `/${locale}${p}`;
   const localizedTours = getLocalizedTours(locale);
+  // The five legacy `.html` slugs are detail pages only; the live grid shows the
+  // seven canonical tours.
+  const listed = localizedTours.filter((item) => item.category !== "sub");
   const groups = [
-    { name: t("history"), items: localizedTours.filter((item) => item.category === "history") },
-    { name: t("adventure"), items: localizedTours.filter((item) => item.category !== "history") },
+    { name: t("history"), items: listed.filter((item) => item.category === "history") },
+    { name: t("adventure"), items: listed.filter((item) => item.category !== "history") },
   ];
 
   return (
