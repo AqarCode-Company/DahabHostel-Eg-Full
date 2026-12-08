@@ -50,13 +50,17 @@ jobs:
       - name: Write web.config with the environment variables
         shell: pwsh
         env:
+          API_POSTGRES: ${{ secrets.API_POSTGRES }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           $ErrorActionPreference = 'Stop'
 
-          # DATABASE_URL is a postgres:// URI; Npgsql wants key=value pairs.
-          $raw = $env:DATABASE_URL
-          if ([string]::IsNullOrWhiteSpace($raw)) { throw 'The DATABASE_URL secret is empty.' }
+          # API_POSTGRES is the Supabase session-pooler URI; DATABASE_URL is the
+          # older name for the same thing. Npgsql wants key=value pairs.
+          $raw = $env:API_POSTGRES
+          if ([string]::IsNullOrWhiteSpace($raw)) { $raw = $env:DATABASE_URL }
+          if ([string]::IsNullOrWhiteSpace($raw)) { throw 'Neither API_POSTGRES nor DATABASE_URL is set.' }
+          if ($raw -notmatch '^(postgres(ql)?://|.*Host=)') { throw 'The Postgres secret is not a postgres:// URI or a key=value connection string.' }
           if ($raw -match '^postgres(ql)?://') {
             $u = [uri]$raw
             $parts = $u.UserInfo.Split(':', 2)
@@ -145,7 +149,15 @@ jobs:
             try {
               $r = Invoke-WebRequest -Uri 'http://api-dahabhostel.runasp.net/health' -UseBasicParsing -TimeoutSec 30
               Write-Host "GET /health -> $($r.StatusCode) $($r.Content)"
-              if ($r.StatusCode -eq 200) { exit 0 }
+              if ($r.StatusCode -eq 200) {
+                try {
+                  $ready = Invoke-WebRequest -Uri 'http://api-dahabhostel.runasp.net/health/ready' -UseBasicParsing -TimeoutSec 30
+                  Write-Host "GET /health/ready -> $($ready.StatusCode) $($ready.Content)"
+                } catch {
+                  Write-Host "GET /health/ready -> $($_.Exception.Response.StatusCode.value__) the database is not reachable with the configured connection string"
+                }
+                exit 0
+              }
             } catch {
               Write-Host "not ready yet: $($_.Exception.Message)"
             }
