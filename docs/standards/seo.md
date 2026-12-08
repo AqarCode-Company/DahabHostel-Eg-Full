@@ -52,8 +52,8 @@ Served output for `/en/our-tours/giza-pyramids`:
 ```
 
 44 prerendered tour pages all claim to be the site root. Google will pick one and
-drop the rest. Fix: pass `canonical: \`${BASE_URL}/${locale}/our-tours/${slug}\``
-from the page, and consider removing the default so the factory fails loudly
+drop the rest. Fix: pass an explicit `canonical` built from the base URL, the
+locale and the slug, and consider removing the default so the factory fails loudly
 instead of silently pointing at the root.
 
 ### 2. There is no `hreflang`
