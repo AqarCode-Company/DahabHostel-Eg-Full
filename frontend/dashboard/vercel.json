@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "http://api-dahabhostel.runasp.net/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "http://api-dahabhostel.runasp.net/health"
+    },
+    {
+      "source": "/((?!api/|health).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
