@@ -53,6 +53,107 @@ public sealed class FakeCatalogStore : ICatalogStore
 
     public Task<IReadOnlyList<BlogPost>> ListBlogPostsAsync(CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<BlogPost>>(BlogPosts);
+
+    private long nextId = 1000;
+
+    public Task SaveChangesAsync(CancellationToken ct) => Task.CompletedTask;
+
+    public Task<Room?> FindRoomBySlugAsync(string slug, CancellationToken ct) =>
+        Task.FromResult(Rooms.FirstOrDefault(room => room.Slug == slug));
+
+    public Task<Room> AddRoomAsync(Room room, CancellationToken ct)
+    {
+        room.Id = ++nextId;
+        Rooms.Add(room);
+        return Task.FromResult(room);
+    }
+
+    public Task DeleteRoomAsync(Room room, CancellationToken ct)
+    {
+        Rooms.Remove(room);
+        return Task.CompletedTask;
+    }
+
+    public Task<Tour?> FindTourBySlugAsync(string slug, CancellationToken ct) =>
+        Task.FromResult(Tours.FirstOrDefault(tour => tour.Slug == slug));
+
+    public Task<Tour?> FindTourWithChildrenAsync(long id, CancellationToken ct) =>
+        Task.FromResult(Tours.FirstOrDefault(tour => tour.Id == id));
+
+    public Task<Tour> AddTourAsync(Tour tour, CancellationToken ct)
+    {
+        tour.Id = ++nextId;
+        Tours.Add(tour);
+        return Task.FromResult(tour);
+    }
+
+    public Task DeleteTourAsync(Tour tour, CancellationToken ct)
+    {
+        Tours.Remove(tour);
+        return Task.CompletedTask;
+    }
+
+    public Task<BlogPost?> FindBlogPostAsync(long id, CancellationToken ct) =>
+        Task.FromResult(BlogPosts.FirstOrDefault(post => post.Id == id));
+
+    public Task<BlogPost?> FindBlogPostBySlugAsync(string slug, CancellationToken ct) =>
+        Task.FromResult(BlogPosts.FirstOrDefault(post => post.Slug == slug));
+
+    public Task<BlogPost> AddBlogPostAsync(BlogPost post, CancellationToken ct)
+    {
+        post.Id = ++nextId;
+        BlogPosts.Add(post);
+        return Task.FromResult(post);
+    }
+
+    public Task DeleteBlogPostAsync(BlogPost post, CancellationToken ct)
+    {
+        BlogPosts.Remove(post);
+        return Task.CompletedTask;
+    }
+
+    public Task<GalleryImage?> FindGalleryImageAsync(long id, CancellationToken ct) =>
+        Task.FromResult(Gallery.FirstOrDefault(image => image.Id == id));
+
+    public Task<GalleryImage> AddGalleryImageAsync(GalleryImage image, CancellationToken ct)
+    {
+        image.Id = ++nextId;
+        Gallery.Add(image);
+        return Task.FromResult(image);
+    }
+
+    public Task DeleteGalleryImageAsync(GalleryImage image, CancellationToken ct)
+    {
+        Gallery.Remove(image);
+        return Task.CompletedTask;
+    }
+
+    public Task<FeeGroup?> FindFeeGroupAsync(long id, CancellationToken ct) =>
+        Task.FromResult(FeeGroups.FirstOrDefault(group => group.Id == id));
+
+    public Task<FeeGroup> AddFeeGroupAsync(FeeGroup group, CancellationToken ct)
+    {
+        group.Id = ++nextId;
+        FeeGroups.Add(group);
+        return Task.FromResult(group);
+    }
+
+    public Task DeleteFeeGroupAsync(FeeGroup group, CancellationToken ct)
+    {
+        FeeGroups.Remove(group);
+        return Task.CompletedTask;
+    }
+
+    public Task<FeeItem?> FindFeeItemAsync(long id, CancellationToken ct) =>
+        Task.FromResult(FeeGroups.SelectMany(group => group.Items).FirstOrDefault(item => item.Id == id));
+
+    public Task<FeeItem> AddFeeItemAsync(FeeItem item, CancellationToken ct)
+    {
+        item.Id = ++nextId;
+        return Task.FromResult(item);
+    }
+
+    public Task DeleteFeeItemAsync(FeeItem item, CancellationToken ct) => Task.CompletedTask;
 }
 
 public sealed class FakeRequestStore : IRequestStore
@@ -143,6 +244,62 @@ public sealed class FakeRequestStore : IRequestStore
         return Task.FromResult(removed > 0);
     }
 
+    public Task<bool> UpdateAsync(RequestKind kind, long id, RequestWriteDto input, CancellationToken ct)
+    {
+        switch (kind)
+        {
+            case RequestKind.Bookings:
+            {
+                var row = Bookings.FirstOrDefault(item => item.Id == id);
+                if (row is null) return Task.FromResult(false);
+                row.Name = input.Name!;
+                row.Email = input.Email!;
+                row.Room = input.Room;
+                row.CheckIn = input.CheckIn;
+                row.CheckOut = input.CheckOut;
+                row.Guests = input.Guests;
+                row.Message = input.Message;
+                return Task.FromResult(true);
+            }
+            case RequestKind.TourRequests:
+            {
+                var row = Tours.FirstOrDefault(item => item.Id == id);
+                if (row is null) return Task.FromResult(false);
+                row.Name = input.Name!;
+                row.Email = input.Email!;
+                row.Guests = input.Guests;
+                row.Period = input.Period;
+                row.Destinations = input.Destinations;
+                row.Message = input.Message;
+                return Task.FromResult(true);
+            }
+            case RequestKind.Pickups:
+            {
+                var row = Pickups.FirstOrDefault(item => item.Id == id);
+                if (row is null) return Task.FromResult(false);
+                row.Name = input.Name!;
+                row.Email = input.Email!;
+                row.Phone = input.Phone;
+                row.Airport = input.Airport;
+                row.ArrivalDate = input.ArrivalDate;
+                row.ArrivalTime = input.ArrivalTime;
+                row.FlightNo = input.FlightNo;
+                row.Persons = input.Persons;
+                return Task.FromResult(true);
+            }
+            default:
+            {
+                var row = Contacts.FirstOrDefault(item => item.Id == id);
+                if (row is null) return Task.FromResult(false);
+                row.Name = input.Name!;
+                row.Email = input.Email!;
+                row.Subject = input.Subject;
+                row.Message = input.Message!;
+                return Task.FromResult(true);
+            }
+        }
+    }
+
     public Task<IReadOnlyList<DateTimeOffset>> BookingTimestampsSinceAsync(DateTimeOffset from, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<DateTimeOffset>>(Bookings.Where(row => row.CreatedAt >= from).Select(row => row.CreatedAt).ToList());
 }
@@ -200,6 +357,17 @@ public sealed class FakeReviewStore : IReviewStore
     }
 
     public Task<Review?> FindAsync(long id, CancellationToken ct) => Task.FromResult(Reviews.FirstOrDefault(review => review.Id == id));
+
+    public Task AddAsync(Review review, CancellationToken ct)
+    {
+        if (review.Id == 0)
+        {
+            review.Id = Reviews.Count == 0 ? 1 : Reviews.Max(item => item.Id) + 1;
+        }
+
+        Reviews.Add(review);
+        return Task.CompletedTask;
+    }
 
     public Task UpdateAsync(Review review, CancellationToken ct) => Task.CompletedTask;
 
