@@ -64,11 +64,14 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
       <ng-template #rowActions let-row>
         <select
           class="input-field h-9 w-36 pr-2 text-xs"
-          [value]="row.role"
           [disabled]="busyId() === row.id"
           (change)="changeRole(row, $any($event.target).value)"
           [attr.aria-label]="'Role for ' + row.email">
-          <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+          <!-- [selected] on the option, not [value] on the select: the select's value was
+               applied before ngFor rendered the options, so every row showed 'guest'. -->
+          <option *ngFor="let role of roles" [value]="role" [selected]="role === row['role']">
+            {{ role }}
+          </option>
         </select>
       </ng-template>
     </app-data-table>
