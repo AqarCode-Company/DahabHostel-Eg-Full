@@ -243,3 +243,38 @@ export type GalleryWrite = Omit<GalleryImage, 'id' | 'createdAt'>;
 export type FeeGroupWrite = Omit<FeeGroup, 'id' | 'items'>;
 
 export type FeeItemWrite = Omit<FeeItem, 'id'>;
+
+export interface ReviewWrite {
+  authorName: string;
+  body: string;
+  authorEmail?: string | null;
+  rating?: number | null;
+  title?: string | null;
+  isApproved?: boolean | null;
+}
+
+export interface ProfileWrite {
+  fullName: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+}
+
+/** The admin edit form for one request row; the API keeps only the fields its table has. */
+export interface RequestWrite {
+  name: string;
+  email: string;
+  room?: string | null;
+  checkIn?: string | null;
+  checkOut?: string | null;
+  guests?: number | null;
+  message?: string | null;
+  period?: string | null;
+  destinations?: string | null;
+  phone?: string | null;
+  airport?: string | null;
+  arrivalDate?: string | null;
+  arrivalTime?: string | null;
+  flightNo?: string | null;
+  persons?: number | null;
+  subject?: string | null;
+}

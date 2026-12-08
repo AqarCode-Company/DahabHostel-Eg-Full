@@ -2,14 +2,16 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ApiService } from '../../core/api/api.service';
-import { Review } from '../../core/api/models';
+import { apiErrorMessage } from '../../core/api/errors';
+import { Review, ReviewWrite } from '../../core/api/models';
 import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { FormField, RecordFormComponent } from '../../shared/ui/record-form.component';
 
 @Component({
   selector: 'app-reviews',
   standalone: true,
-  imports: [CommonModule, DataTableComponent, PageHeaderComponent],
+  imports: [CommonModule, DataTableComponent, PageHeaderComponent, RecordFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
@@ -24,11 +26,23 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
           placeholder="Search author or text"
           (input)="onSearch($any($event.target).value)" />
       </div>
+      <button class="btn-primary h-10" (click)="startNew()">
+        <i class="pi pi-plus mr-2 text-xs"></i>
+        Add a review
+      </button>
       <button class="btn-secondary h-10" (click)="fetch()" [disabled]="loading()">
         <i class="pi pi-refresh mr-2 text-xs" [class.animate-spin]="loading()"></i>
         Refresh
       </button>
     </app-page-header>
+
+    <p
+      *ngIf="notice()"
+      class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand-soft)] px-4 py-3 text-sm text-[var(--brand-dark)]">
+      <i class="pi pi-check-circle"></i>
+      <span class="min-w-0 flex-1">{{ notice() }}</span>
+      <button class="btn-secondary h-9" (click)="notice.set(null)">Dismiss</button>
+    </p>
 
     <div class="mb-4 flex flex-wrap gap-2">
       <button
@@ -60,6 +74,12 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
         <div class="flex items-center justify-end gap-1">
           <button
             class="btn-secondary h-8 px-2.5 text-xs"
+            (click)="startEdit(row.id)"
+            [attr.aria-label]="'Edit review by ' + row.authorName">
+            <i class="pi pi-pencil text-[11px]"></i>
+          </button>
+          <button
+            class="btn-secondary h-8 px-2.5 text-xs"
             [ngClass]="row.isApproved ? 'text-[var(--ink-muted)]' : 'text-[var(--brand-dark)]'"
             (click)="toggleApproval(row)"
             [attr.aria-label]="row.isApproved ? 'Unpublish review' : 'Approve review'">
@@ -84,6 +104,18 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
         </div>
       </ng-template>
     </app-data-table>
+
+    <app-record-form
+      *ngIf="editing() as record"
+      [title]="record['id'] ? 'Edit review' : 'Add a review'"
+      note="Published reviews appear on the website straight away. Keep the guest's own words."
+      [fields]="reviewFields"
+      [model]="record"
+      [saving]="saving()"
+      [error]="formError()"
+      [submitLabel]="record['id'] ? 'Save changes' : 'Add review'"
+      (saved)="saveReview($event)"
+      (closed)="closeEdit()" />
   `,
 })
 export class ReviewsComponent implements OnInit {
@@ -147,6 +179,7 @@ export class ReviewsComponent implements OnInit {
     this.error.set(null);
     this.api.reviews(this.status(), this.page(), 20, this.search()).subscribe({
       next: (result) => {
+        this.items.set(result.items);
         this.rows.set(result.items.map((review) => toRow(review)));
         this.total.set(result.total);
         this.totalPages.set(result.totalPages);
@@ -156,6 +189,69 @@ export class ReviewsComponent implements OnInit {
         this.rows.set([]);
         this.error.set(`Could not load reviews (HTTP ${error?.status ?? 'unknown'}).`);
         this.loading.set(false);
+      },
+    });
+  }
+
+  readonly items = signal<Review[]>([]);
+  readonly editing = signal<Record<string, unknown> | null>(null);
+  readonly saving = signal(false);
+  readonly formError = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
+
+  readonly reviewFields: FormField[] = [
+    { key: 'authorName', label: 'Guest name', type: 'text', required: true },
+    { key: 'authorEmail', label: 'Email', type: 'text', hint: 'Optional, kept private.' },
+    { key: 'rating', label: 'Rating', type: 'number', hint: '1 to 5. Leave empty for no score.' },
+    { key: 'title', label: 'Headline', type: 'text', hint: 'Optional one-line summary.' },
+    { key: 'body', label: 'Review', type: 'textarea', required: true },
+    { key: 'isApproved', label: 'Publish on the website', type: 'checkbox' },
+  ];
+
+  startNew(): void {
+    this.formError.set(null);
+    this.editing.set({ authorName: '', authorEmail: '', rating: 5, title: '', body: '', isApproved: true });
+  }
+
+  startEdit(id: number): void {
+    const review = this.items().find((item) => item.id === id);
+    if (!review) {
+      return;
+    }
+    this.formError.set(null);
+    this.editing.set({ ...review });
+  }
+
+  closeEdit(): void {
+    this.editing.set(null);
+    this.formError.set(null);
+  }
+
+  saveReview(record: Record<string, unknown>): void {
+    const id = record['id'] as number | undefined;
+    const body: ReviewWrite = {
+      authorName: String(record['authorName'] ?? '').trim(),
+      body: String(record['body'] ?? '').trim(),
+      authorEmail: textOf(record['authorEmail']),
+      rating: numberOf(record['rating']),
+      title: textOf(record['title']),
+      isApproved: record['isApproved'] === true,
+    };
+
+    this.saving.set(true);
+    this.formError.set(null);
+    const request = id ? this.api.updateReview(id, body) : this.api.createReview(body);
+
+    request.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.editing.set(null);
+        this.notice.set(id ? 'Review saved.' : 'Review added. It is listed under the filter you are on.');
+        this.fetch();
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.formError.set(apiErrorMessage(error, 'Could not save the review'));
       },
     });
   }
@@ -176,6 +272,15 @@ export class ReviewsComponent implements OnInit {
       error: (error) => this.error.set(`Could not delete the review (HTTP ${error?.status ?? 'unknown'}).`),
     });
   }
+}
+
+function textOf(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.length > 0 ? text : null;
+}
+
+function numberOf(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 function toRow(review: Review): Record<string, unknown> {

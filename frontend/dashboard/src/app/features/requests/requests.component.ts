@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ApiService } from '../../core/api/api.service';
-import { RequestKind, RequestRow } from '../../core/api/models';
+import { apiErrorMessage } from '../../core/api/errors';
+import { RequestKind, RequestRow, RequestWrite } from '../../core/api/models';
 import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { FormField, RecordFormComponent } from '../../shared/ui/record-form.component';
 
 interface KindConfig {
   title: string;
@@ -75,7 +77,7 @@ const KINDS: Record<RequestKind, KindConfig> = {
 @Component({
   selector: 'app-requests',
   standalone: true,
-  imports: [CommonModule, RouterLink, DataTableComponent, PageHeaderComponent],
+  imports: [CommonModule, RouterLink, DataTableComponent, PageHeaderComponent, RecordFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header [eyebrow]="config().eyebrow" [title]="config().title" [subtitle]="config().subtitle">
@@ -136,6 +138,9 @@ const KINDS: Record<RequestKind, KindConfig> = {
           <a class="btn-secondary h-9 flex-1 px-3 text-xs" [href]="'mailto:' + row.email">
             <i class="pi pi-envelope text-[11px]"></i> Reply
           </a>
+          <button class="btn-secondary h-9 px-3 text-xs" (click)="startEdit(row)" aria-label="Edit request">
+            <i class="pi pi-pencil text-[11px]"></i>
+          </button>
           <button
             *ngIf="pendingDelete() !== row.id"
             class="btn-secondary h-9 px-3 text-xs text-rose-600"
@@ -181,6 +186,12 @@ const KINDS: Record<RequestKind, KindConfig> = {
               <i class="pi pi-envelope text-[11px]"></i>
             </a>
             <button
+              class="btn-secondary h-8 px-2.5 text-xs"
+              (click)="startEdit(row)"
+              [attr.aria-label]="'Edit request from ' + row.name">
+              <i class="pi pi-pencil text-[11px]"></i>
+            </button>
+            <button
               class="btn-secondary h-8 px-2.5 text-xs text-rose-600"
               (click)="pendingDelete.set(row.id)"
               [attr.aria-label]="'Delete request from ' + row.name">
@@ -199,6 +210,18 @@ const KINDS: Record<RequestKind, KindConfig> = {
       </ng-template>
     </app-data-table>
     </div>
+
+    <app-record-form
+      *ngIf="editing() as record"
+      [title]="editTitle()"
+      note="Fixing a request here only changes this record. The guest is not emailed."
+      [fields]="editFields()"
+      [model]="record"
+      [saving]="saving()"
+      [error]="formError()"
+      submitLabel="Save changes"
+      (saved)="saveEdit($event)"
+      (closed)="closeEdit()" />
   `,
 })
 export class RequestsComponent implements OnInit {
@@ -308,6 +331,102 @@ export class RequestsComponent implements OnInit {
     });
   }
 
+  readonly editing = signal<Record<string, unknown> | null>(null);
+  readonly editFields = signal<FormField[]>([]);
+  readonly saving = signal(false);
+  readonly formError = signal<string | null>(null);
+  readonly editTitle = computed(() => `Edit ${this.config().title.replace(/s$/, '').toLowerCase()}`);
+
+  /** The fields one request kind actually has, so the form never offers a blank column. */
+  private fieldsFor(kind: RequestKind): FormField[] {
+    const person: FormField[] = [
+      { key: 'name', label: 'Guest name', type: 'text', required: true },
+      { key: 'email', label: 'Email', type: 'text', required: true },
+    ];
+
+    switch (kind) {
+      case 'bookings':
+        return [
+          ...person,
+          { key: 'room', label: 'Room', type: 'text' },
+          { key: 'guests', label: 'Guests', type: 'number' },
+          { key: 'checkIn', label: 'Check in', type: 'date' },
+          { key: 'checkOut', label: 'Check out', type: 'date' },
+          { key: 'message', label: 'Message', type: 'textarea' },
+        ];
+      case 'tour-requests':
+        return [
+          ...person,
+          { key: 'period', label: 'Period', type: 'text' },
+          { key: 'guests', label: 'Guests', type: 'number' },
+          { key: 'destinations', label: 'Destinations', type: 'text' },
+          { key: 'message', label: 'Message', type: 'textarea' },
+        ];
+      case 'pickups':
+        return [
+          ...person,
+          { key: 'phone', label: 'Phone', type: 'text' },
+          { key: 'airport', label: 'Airport', type: 'text' },
+          { key: 'arrivalDate', label: 'Arrival date', type: 'text', placeholder: '2026-01-20' },
+          { key: 'arrivalTime', label: 'Arrival time', type: 'text', placeholder: '14:30' },
+          { key: 'flightNo', label: 'Flight number', type: 'text' },
+          { key: 'persons', label: 'People', type: 'number' },
+        ];
+      default:
+        return [
+          ...person,
+          { key: 'subject', label: 'Subject', type: 'text' },
+          { key: 'message', label: 'Message', type: 'textarea', required: true },
+        ];
+    }
+  }
+
+  startEdit(row: RequestRow): void {
+    this.editFields.set(this.fieldsFor(this.kind()));
+    this.formError.set(null);
+    this.editing.set({ ...row });
+  }
+
+  closeEdit(): void {
+    this.editing.set(null);
+    this.formError.set(null);
+  }
+
+  saveEdit(record: Record<string, unknown>): void {
+    const body: RequestWrite = {
+      name: String(record['name'] ?? '').trim(),
+      email: String(record['email'] ?? '').trim(),
+      room: textOf(record['room']),
+      checkIn: textOf(record['checkIn']),
+      checkOut: textOf(record['checkOut']),
+      guests: numberOf(record['guests']),
+      message: textOf(record['message']),
+      period: textOf(record['period']),
+      destinations: textOf(record['destinations']),
+      phone: textOf(record['phone']),
+      airport: textOf(record['airport']),
+      arrivalDate: textOf(record['arrivalDate']),
+      arrivalTime: textOf(record['arrivalTime']),
+      flightNo: textOf(record['flightNo']),
+      persons: numberOf(record['persons']),
+      subject: textOf(record['subject']),
+    };
+
+    this.saving.set(true);
+    this.formError.set(null);
+    this.api.updateRequest(this.kind(), record['id'] as number, body).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.editing.set(null);
+        this.fetch();
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.formError.set(apiErrorMessage(error, 'Could not save the request'));
+      },
+    });
+  }
+
   remove(id: number): void {
     this.pendingDelete.set(null);
     this.api.deleteRequest(this.kind(), id).subscribe({
@@ -315,6 +434,16 @@ export class RequestsComponent implements OnInit {
       error: (error) => this.error.set(describeError(error, 'delete the request')),
     });
   }
+}
+
+/** Empty form fields arrive as empty strings; the API wants null for "not set". */
+function textOf(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.length > 0 ? text : null;
+}
+
+function numberOf(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 function formatDay(input: string | null | undefined): string {

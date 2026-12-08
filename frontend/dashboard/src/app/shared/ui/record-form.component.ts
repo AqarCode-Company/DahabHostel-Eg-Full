@@ -45,7 +45,7 @@ export interface FormField {
           <div class="min-w-0">
             <h2 class="truncate text-base font-semibold text-[var(--ink)]">{{ title() }}</h2>
             <p class="mt-0.5 text-[11px] text-[var(--ink-muted)]">
-              Everything here is what the website shows.
+              {{ note() }}
             </p>
           </div>
           <button class="icon-button h-9 w-9" (click)="closed.emit()" aria-label="Close">
@@ -145,6 +145,7 @@ export interface FormField {
 })
 export class RecordFormComponent implements OnInit {
   readonly title = input('Edit record');
+  readonly note = input('Everything here is what the website shows.');
   readonly fields = input<FormField[]>([]);
   readonly model = input<Record<string, unknown>>({});
   readonly saving = input(false);
