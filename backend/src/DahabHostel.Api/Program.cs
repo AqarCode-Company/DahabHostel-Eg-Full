@@ -145,7 +145,10 @@ if (swaggerEnabled)
 // The bare host is what people type and what the host's landing page links to, so
 // send it to the docs instead of answering 404. Temporary on purpose: the target
 // can move later without browsers holding on to the old one.
-app.MapGet("/", () => Results.Redirect(swaggerEnabled ? "/swagger" : "/health", permanent: false));
+// GET and HEAD both, because link checkers and uptime monitors probe with HEAD and
+// a 405 there reads as a broken host.
+var rootTarget = swaggerEnabled ? "/swagger" : "/health";
+app.MapMethods("/", new[] { "GET", "HEAD" }, () => Results.Redirect(rootTarget, permanent: false));
 
 app.MapPublicEndpoints();
 app.MapAdminEndpoints();
