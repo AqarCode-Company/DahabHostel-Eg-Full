@@ -24,6 +24,11 @@ jobs:
           import os, socket, urllib.parse, sys
           raw = os.environ.get("DATABASE_URL", "")
           print("DATABASE_URL present:", bool(raw), "length:", len(raw))
+          import re
+          masked = re.sub(r"[A-Za-z]", "a", re.sub(r"[0-9]", "9", raw))
+          print("shape:", masked[:60])
+          for token in ("://", "@", "=", ";", "supabase", "pooler", "postgres", "\n", " ", "'", '"'):
+              print("contains", repr(token), ":", token in raw)
           if raw.startswith(("postgres://", "postgresql://")):
               u = urllib.parse.urlsplit(raw)
               host, port = u.hostname, u.port or 5432
