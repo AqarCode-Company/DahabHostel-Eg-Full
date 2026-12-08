@@ -3,7 +3,9 @@
 # 🏨 Dahab Hostel Cairo
 ### *The Downtown Oasis & Adventure Hub — Cairo, Egypt*
 
-A modern, high-performance, multilingual travel portal and reservation platform built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **Drizzle ORM**, and **Supabase (PostgreSQL & Storage)**.
+A modern, high-performance, multilingual travel portal and reservation platform built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase (PostgreSQL & Storage)**.
+
+The repository is splitting into three pieces: the public site in `frontend/`, an **ASP.NET Core API** in `backend/`, and a separate **Angular dashboard** (its own repo) that replaces the admin screens that used to live inside the Next.js app. See [`docs/target-architecture.md`](docs/target-architecture.md) for the shape and [`docs/dashboard-spec.md`](docs/dashboard-spec.md) for the rebuild spec.
 
 <br />
 
@@ -119,8 +121,18 @@ Wayfera-Full-main/
 │   ├── drizzle.config.ts           # Drizzle Kit CLI configuration
 │   ├── package.json                # Pinned to pnpm@12.14.0
 │   └── pnpm-lock.yaml              # Deterministic dependency lockfile
+├── apps/
+│   └── dashboard/                  # Angular admin dashboard (his app goes here)
+├── backend/                        # ASP.NET Core API (.NET 10, EF Core + Npgsql)
+│   ├── src/DahabHostel.Api/        # Web host, public + admin endpoints, auth policy
+│   ├── src/DahabHostel.Domain/     # Entities mapped onto the existing tables
+│   ├── src/DahabHostel.Infrastructure/ # DbContext and DI
+│   ├── Dockerfile                  # Multi-stage build for any container host
+│   └── README.md                   # Endpoint surface, configuration, auth model
 ├── docs/                           # In-depth architectural & deployment guides
 │   ├── architecture.md             # System design & request lifecycle
+│   ├── target-architecture.md      # Web + dashboard + API target shape and decisions
+│   ├── dashboard-spec.md           # Admin dashboard behaviour spec (for the Angular rebuild)
 │   ├── deployment.md               # Production Vercel & Docker instructions
 │   ├── development.md              # Local contribution workflow & guidelines
 │   └── api.md                      # Data contracts & REST endpoints
@@ -293,7 +305,9 @@ For detailed guides, please refer to the [`docs/`](docs) directory:
 - 🏗️ [**Architecture & Data Flow**](docs/architecture.md) — Routing, RSC, state management, caching.
 - 💻 [**Development Guide**](docs/development.md) — Local workflow, conventions, adding tours/pages.
 - 🚀 [**Deployment Guide**](docs/deployment.md) — Production hosting, Vercel setup, Docker, CI/CD.
-- 📡 [**API & Database Reference**](docs/api.md) — Data schemas, REST endpoints, and future backend specs.
+- 📡 [**API & Database Reference**](docs/api.md) — Data schemas, REST endpoints, and the ASP.NET surface.
+- 🎯 [**Target Architecture**](docs/target-architecture.md) — Web, dashboard and API split, ORM choice, free-tier hosting.
+- 📋 [**Dashboard Spec**](docs/dashboard-spec.md) — Screen-by-screen behaviour of the retired admin, for the Angular rebuild.
 
 ---
 

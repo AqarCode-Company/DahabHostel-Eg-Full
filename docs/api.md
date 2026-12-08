@@ -3,7 +3,12 @@
 The public HTTP surface today is intentionally tiny: the site is a static
 content app whose forms write directly to Supabase with row-level security.
 This document covers **what exists** and **what is contractually planned**
-for the future ASP.NET backend (see [`../backend/README.md`](../backend/README.md)).
+for the ASP.NET backend (see [`../backend/README.md`](../backend/README.md)).
+
+> The API in `backend/` is now implemented for the public catalogue and the
+> full admin surface, so section 3 below describes the shipped contract rather
+> than a plan. The admin dashboard itself has been removed from the Next.js app
+> and is being rebuilt in Angular — see [`dashboard-spec.md`](dashboard-spec.md).
 
 ---
 

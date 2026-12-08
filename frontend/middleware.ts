@@ -7,12 +7,8 @@ import { routing } from "./app/routing";
 const intlMiddleware = createMiddleware(routing);
 
 export async function middleware(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
-
-  // Keep Supabase auth sessions refreshed on ALL routes including admin.
+  // Keep Supabase auth sessions refreshed on every route.
   const supabaseResponse = (await updateSession(request)).response;
-  const isAdminRoute = pathname.startsWith("/admin") ||
-    /^\/(en|ar|fr|es)\/admin/.test(pathname);
 
   // Handle locale routing/redirects with next-intl (also detects the
   // visitor's Accept-Language on `/` and syncs the NEXT_LOCALE cookie).

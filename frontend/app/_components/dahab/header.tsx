@@ -149,12 +149,6 @@ export function Header() {
           icon: Star,
           desc: tNav("descriptions.writeReview"),
         },
-        {
-          title: tNav("adminDashboard"),
-          href: "/admin/overview",
-          icon: Landmark,
-          desc: tNav("descriptions.adminDashboard"),
-        },
       ],
     },
   ];

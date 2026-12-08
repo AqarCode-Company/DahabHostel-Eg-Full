@@ -1,7 +1,7 @@
 import { getRequestConfig } from 'next-intl/server';
 import { routing, type AppLocale } from './routing';
 
-const namespaces = ['nav', 'footer', 'legal', 'common', 'pages', 'auth', 'admin', 'confirmation'] as const;
+const namespaces = ['nav', 'footer', 'legal', 'common', 'pages', 'auth', 'confirmation'] as const;
 
 async function loadMessages(locale: AppLocale) {
   const entries = await Promise.all(

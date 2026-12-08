@@ -1,89 +1,136 @@
-# Backend (planned) — ASP.NET Core
+# Backend - ASP.NET Core API
 
-> **Status: design only.** No backend code exists yet. This folder documents
-> the plan for a future ASP.NET Core API so that the frontend can migrate off
-> its current Supabase-direct data path when the time comes. Nothing here is
-> implemented, and the site runs fully without it.
+The API behind the public site and the Angular dashboard. This folder used to
+be a design note; it now contains a working solution that builds and starts.
 
-## 🎯 Why a dedicated backend
+```text
+backend/
+├── DahabHostel.sln
+├── Dockerfile                      # multi-stage build, runs on any container host
+├── .env.example                    # the three settings it needs
+└── src/
+    ├── DahabHostel.Api/            # web host, endpoints, auth policy
+    │   ├── Program.cs
+    │   ├── Auth/AdminAuthorization.cs
+    │   ├── Contracts/Dtos.cs
+    │   └── Endpoints/{Public,Admin}Endpoints.cs
+    ├── DahabHostel.Domain/         # entities mapped onto the existing tables
+    │   └── Entities/{Catalog,Content,Requests}.cs
+    └── DahabHostel.Infrastructure/ # DbContext, DI
+```
 
-Today the Next.js app talks to Supabase directly from the browser with
-publishable-key RLS inserts. That is perfect for launch, but a dedicated
-backend will eventually be needed for:
-
-- Server-side validation & spam control (honeypots, rate limiting, CAPTCHA)
-- Payment processing (deposit collection for bookings)
-- Email/WhatsApp notifications on new requests
-- Admin authentication (staff dashboards) with role-based access
-- Aggregations and reporting the anon role should never compute
-- Keeping Supabase credentials (service role) entirely server-side
-
-## 🧱 Proposed stack
+## Stack
 
 | Concern | Choice |
 | --- | --- |
-| Runtime | .NET 9 (LTS migration path to .NET 10) |
-| Framework | ASP.NET Core Web API (minimal APIs + controllers where useful) |
-| ORM | Entity Framework Core + Npgsql |
-| Validation | FluentValidation + Data Annotations |
-| Auth | JWT bearer (or ASP.NET Identity for admin users) |
-| API style | REST, versioned under `/api/v1` |
-| OpenAPI | Swashbuckle / Scalar for interactive docs |
-| Testing | xUnit + FluentAssertions + WebApplicationFactory |
-| Packaging | Docker multi-stage image; deployable beside the frontend |
+| Runtime | .NET 10 (LTS) |
+| Framework | ASP.NET Core minimal APIs |
+| ORM | EF Core + Npgsql (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4) |
+| Auth | Supabase Auth JWT validated with `Microsoft.AspNetCore.Authentication.JwtBearer` |
+| Database | the existing Supabase Postgres project - no schema rewrite |
+| Docs | OpenAPI at `/openapi/v1.json` in Development |
 
-## 📦 Planned endpoint surface
+## Why EF Core
+
+It is the ASP.NET default for a reason: DI, configuration, LINQ, change tracking
+and tooling all come from one stack. The entities here map the *existing*
+snake_case tables with explicit `[Table]`/`[Column]` attributes, so the API runs
+against the database the Next.js app already created, and
+`dotnet ef dbcontext scaffold` can regenerate the model from the live database
+whenever the SQL changes.
+
+The schema itself stays in `../frontend/supabase/*.sql` (moving to `../db/` in
+the follow-up rename). EF Core is the query layer, not the migration owner: EF
+migrations would fight the SQL files and the RLS policies.
+
+Reporting queries (bookings per day, totals by type) are the one place a
+micro-ORM earns its keep; when volume justifies it they move to Dapper, one file
+at a time.
+
+## Endpoints
+
+Public (`/api/v1`):
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/v1/contact` | Contact-form messages |
-| `POST` | `/api/v1/tour-requests` | Tour enquiry submissions |
-| `POST` | `/api/v1/bookings` | Room booking requests |
-| `POST` | `/api/v1/airport-pickups` | Airport transfer requests |
-| `GET` | `/api/v1/tours` | Tour catalogue (cached) |
-| `GET` | `/api/v1/tours/{slug}` | Single tour |
-| `GET` | `/api/v1/availability?from&to` | Room availability snapshot |
-| `POST` | `/api/v1/admin/auth` | Staff login |
-| `GET` | `/api/v1/admin/requests` | Staff inbox (protected) |
+| GET | `/tours`, `/tours/{slug}` | catalogue, with itinerary and gallery |
+| GET | `/rooms`, `/gallery`, `/fees`, `/reviews` | catalogue reads |
+| POST | `/contact` | contact message |
+| POST | `/tour-requests` | tour enquiry |
+| POST | `/bookings` | room booking request |
+| POST | `/airport-pickups` | airport transfer request |
 
-The current equivalent of the first four is direct Supabase inserts from the
-forms; the contract is documented in [`../docs/api.md`](../docs/api.md).
+Admin (`/api/v1/admin`, requires a Supabase JWT whose profile role is `admin`):
 
-## 🗂️ Proposed solution layout
-
-```
-backend/
-├── DahabHostel.Api/            # Web host, controllers, middleware
-├── DahabHostel.Application/    # Use cases, DTOs, validators
-├── DahabHostel.Domain/         # Entities, enums, domain rules
-├── DahabHostel.Infrastructure/ # EF Core, Supabase, email, storage
-├── DahabHostel.Tests/          # xUnit suite
-├── DahabHostel.sln
-└── README.md                   # ← this file
-```
-
-## 🔌 Frontend integration plan
-
-1. Introduce `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local`.
-2. Swap the Supabase insert calls in the four form actions for `fetch` calls
-   to `/api/v1/...` (behind a small `lib/api.ts` client with typed errors).
-3. Keep Supabase for the public catalogue until EF Core owns the data, then
-   migrate tables one at a time.
-4. Once traffic is fully on the API, remove the publishable-key RLS inserts
-   and restrict the Supabase roles.
-
-## 📅 Milestones (not scheduled yet)
-
-| # | Milestone | Exit criteria |
+| Method | Route | Purpose |
 | --- | --- | --- |
-| 1 | API skeleton + CI | `dotnet build` & tests green in GitHub Actions |
-| 2 | Form endpoints | All four forms post to the API, data lands in DB |
-| 3 | Admin inbox | Staff can list/search/answer requests |
-| 4 | Payments & notifications | Deposits + email alerts working |
-| 5 | Data ownership | Catalogue served by EF Core; Supabase read-only |
+| GET | `/overview` | counts, recent activity, 30-day bookings series, totals by type |
+| GET | `/analytics?days=7\|30\|90` | same numbers over a window |
+| GET/DELETE | `/requests/{kind}` | paged request tables (`bookings`, `tour-requests`, `pickups`, `contacts`) |
+| GET | `/reviews` + `POST /reviews/{id}/approve\|unapprove` + `DELETE` | moderation |
+| GET/PATCH | `/rooms`, `/rooms/{id}/active` | room list, activate/deactivate |
+| GET/PATCH | `/tours`, `/tours/{id}/active` | tour list, activate/deactivate |
+| GET | `/blog-posts`, `/gallery`, `/fees` | content lists |
+| GET/PUT | `/settings`, `/settings/{key}` | `site_settings` jsonb key/value |
+| GET/PUT | `/profiles`, `/profiles/{id}/role` | users and roles, with the last-admin guard |
 
-## 📚 References
+`GET /health` is anonymous and returns `{"status":"ok"}`.
 
-- [`../docs/api.md`](../docs/api.md) — request/response contracts
-- [`../docs/architecture.md`](../docs/architecture.md) — current system
-- [`../README.md`](../README.md) — repository overview
+## Configuration
+
+Three settings, all from environment variables in production:
+
+```env
+ConnectionStrings__Postgres=postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+Supabase__Url=https://<ref>.supabase.co
+Supabase__JwtSecret=            # only for legacy HS256 projects; empty uses the JWKS
+Cors__AllowedOrigins__0=http://localhost:4200
+```
+
+Use the **session pooler** (port 5432). The transaction pooler (6543) drops the
+session state EF Core needs. Add `Maximum Pool Size=20;No Reset On Close=true`
+if the pooler complains.
+
+## Run it
+
+```bash
+cd backend
+dotnet restore
+dotnet build
+dotnet run --project src/DahabHostel.Api      # http://localhost:5084, OpenAPI in Development
+```
+
+Docker:
+
+```bash
+docker build -t dahabhostel-api backend
+docker run -p 8080:8080 -e ConnectionStrings__Postgres=... -e Supabase__Url=... dahabhostel-api
+```
+
+## Auth model
+
+1. The Angular dashboard signs in with Supabase Auth and gets an access token.
+2. It sends `Authorization: Bearer <token>` to the API.
+3. `JwtBearer` validates the token (HS256 secret, or the JWKS when the project
+   uses asymmetric signing keys).
+4. The `Admin` policy loads the caller's `profiles` row and requires
+   `role = 'admin'` - the same rule the RLS policies use, so API and database
+   cannot drift apart.
+
+`staff` is currently treated as non-admin, matching the dashboard that is being
+retired. Giving staff read-only access is a deliberate later step.
+
+## Still to do
+
+- Room and tour create/update, blog write, gallery upload, fee editing.
+- Rate limiting on the four public POST routes (honeypot is in place).
+- An `admin_audit_log` table written on every mutation.
+- Integration tests (`WebApplicationFactory` + a throwaway Postgres schema).
+- Migrate the public forms from direct Supabase inserts to these endpoints, then
+  turn off `anon` INSERT in RLS.
+
+## Verified
+
+`dotnet build` is clean (0 warnings, 0 errors) on .NET SDK 10.0.404, the app
+starts, `/health` returns 200, `/openapi/v1.json` returns 200, and
+`/api/v1/admin/overview` returns 401 without a token.
