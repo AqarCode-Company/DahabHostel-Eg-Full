@@ -229,7 +229,8 @@
   },
   "blog": {
     "title": "Blog de Noticias — Dahab Hostel",
-    "subtitle": "Historias, consejos de viaje y novedades desde Dahab Hostel en El Cairo."
+    "subtitle": "Historias, consejos de viaje y novedades desde Dahab Hostel en El Cairo.",
+"backToBlog": "Volver a todas las entradas"
   },
   "prices": {
     "title": "Tarifas de habitaciones — Dahab Hostel El Cairo",
