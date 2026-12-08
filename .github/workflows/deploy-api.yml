@@ -1,0 +1,153 @@
+name: Deploy API
+
+# Publishes the ASP.NET API and pushes it to MonsterASP.NET over Web Deploy.
+# The host's own recommended path (help.monsterasp.net/websites/git-deploy/github-actions)
+# is a Windows runner with msdeploy; the steps below do exactly that, without a
+# third-party action, because the deploy password is involved.
+#
+# Configuration reaches the app as process environment variables declared in the
+# generated web.config. The values come from repository secrets, so nothing is
+# committed: no secret lives in appsettings*.json and none is in this file.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/api-deploy-ready]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-api.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: publish and deploy
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build and test
+        working-directory: backend
+        run: |
+          dotnet build DahabHostel.sln -c Release --nologo
+          dotnet test DahabHostel.sln -c Release --no-build --nologo
+
+      - name: Publish
+        working-directory: backend
+        run: dotnet publish src/DahabHostel.Api/DahabHostel.Api.csproj -c Release -o ../publish --nologo
+
+      - name: Write web.config with the environment variables
+        shell: pwsh
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # DATABASE_URL is a postgres:// URI; Npgsql wants key=value pairs.
+          $raw = $env:DATABASE_URL
+          if ([string]::IsNullOrWhiteSpace($raw)) { throw 'The DATABASE_URL secret is empty.' }
+          if ($raw -match '^postgres(ql)?://') {
+            $u = [uri]$raw
+            $parts = $u.UserInfo.Split(':', 2)
+            $user = [uri]::UnescapeDataString($parts[0])
+            $pass = [uri]::UnescapeDataString($parts[1])
+            $database = $u.AbsolutePath.Trim('/')
+            if ([string]::IsNullOrWhiteSpace($database)) { $database = 'postgres' }
+            $postgres = "Host=$($u.Host);Port=$($u.Port);Database=$database;Username=$user;Password=$pass;SSL Mode=Require;Maximum Pool Size=5"
+          } else {
+            $postgres = $raw
+          }
+
+          $variables = [ordered]@{
+            'ASPNETCORE_ENVIRONMENT'   = 'Production'
+            'ConnectionStrings__Postgres' = $postgres
+            'Supabase__Url'            = 'https://gckokgjotdwfhfxplbwj.supabase.co'
+            'Cors__AllowedOrigins__0'  = 'https://dahabhostel.com'
+            'Cors__AllowedOrigins__1'  = 'https://www.dahabhostel.com'
+            'Cors__AllowedOrigins__2'  = 'https://dashboard-dahab.vercel.app'
+            'Swagger__Enabled'         = 'true'
+          }
+
+          $entries = ($variables.GetEnumerator() | ForEach-Object {
+            '        <environmentVariable name="{0}" value="{1}" />' -f $_.Key, ($_.Value -replace '&', '&amp;' -replace '"', '&quot;' -replace '<', '&lt;' -replace '>', '&gt;')
+          }) -join "`r`n"
+
+          $lines = @(
+            '<?xml version="1.0" encoding="utf-8"?>',
+            '<configuration>',
+            '  <location path="." inheritInChildApplications="false">',
+            '    <system.webServer>',
+            '      <handlers>',
+            '        <add name="aspNetCore" path="*" verb="*" modules="AspNetCoreModuleV2" resourceType="Unspecified" />',
+            '      </handlers>',
+            '      <aspNetCore processPath="dotnet" arguments=".\DahabHostel.Api.dll" stdoutLogEnabled="true" stdoutLogFile=".\logs\stdout" hostingModel="inprocess">',
+            '        <environmentVariables>'
+          )
+          $lines += $entries
+          $lines += @(
+            '        </environmentVariables>',
+            '      </aspNetCore>',
+            '    </system.webServer>',
+            '  </location>',
+            '</configuration>'
+          )
+
+          Set-Content -Path publish/web.config -Value ($lines -join "`r`n") -Encoding UTF8
+          Write-Host 'web.config written with 7 environment variables.'
+
+      - name: Ensure Web Deploy is installed
+        shell: pwsh
+        run: |
+          $found = Get-ChildItem 'C:\Program Files (x86)\IIS\Microsoft Web Deploy*\msdeploy.exe' -ErrorAction SilentlyContinue
+          if (-not $found) {
+            Write-Host 'Installing Web Deploy 3.6'
+            choco install webdeploy --version=3.6.0 --yes --no-progress
+          }
+          Get-ChildItem 'C:\Program Files (x86)\IIS\Microsoft Web Deploy*\msdeploy.exe' -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+
+      - name: Deploy over Web Deploy
+        shell: pwsh
+        env:
+          SITE: ${{ secrets.MONSTERASP_WEBSITE_NAME }}
+          SERVER: ${{ secrets.MONSTERASP_SERVER }}
+          USERNAME: ${{ secrets.MONSTERASP_USERNAME }}
+          PASSWORD: ${{ secrets.MONSTERASP_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msdeploy = (Get-ChildItem 'C:\Program Files (x86)\IIS\Microsoft Web Deploy*\msdeploy.exe' | Select-Object -First 1).FullName
+          $dest = "contentPath=$($env:SITE),computerName=$($env:SERVER)/MsDeploy.axd?site=$($env:SITE),username=$($env:USERNAME),password=$($env:PASSWORD),authType=Basic"
+
+          & $msdeploy -verb:sync `
+            -source:contentPath="$PWD/publish" `
+            -dest:"$dest" `
+            -enableRule:AppOffline `
+            -allowUntrusted
+          if ($LASTEXITCODE -ne 0) { throw "msdeploy failed with exit code $LASTEXITCODE" }
+
+      - name: Wait for the site to answer
+        shell: pwsh
+        run: |
+          $deadline = (Get-Date).AddMinutes(3)
+          do {
+            Start-Sleep -Seconds 5
+            try {
+              $r = Invoke-WebRequest -Uri 'http://api-dahabhostel.runasp.net/health' -UseBasicParsing -TimeoutSec 30
+              Write-Host "GET /health -> $($r.StatusCode) $($r.Content)"
+              if ($r.StatusCode -eq 200) { exit 0 }
+            } catch {
+              Write-Host "not ready yet: $($_.Exception.Message)"
+            }
+          } while ((Get-Date) -lt $deadline)
+          throw 'The site did not answer on /health within 3 minutes.'
