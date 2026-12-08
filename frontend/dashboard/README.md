@@ -1,15 +1,14 @@
 # Dashboard (Angular) - placeholder
 
 This folder is where the Angular admin dashboard lives. It replaces the admin
-screens that used to sit inside the Next.js app at `frontend/app/[locale]/admin`.
+screens that used to sit inside the Next.js app at `frontend/web/app/[locale]/admin`.
 
 **Drop the Angular project in here**: copy its contents into this folder so that
-`apps/dashboard/package.json`, `apps/dashboard/src/` and
-`apps/dashboard/angular.json` sit at this level, and delete this README once the
+`frontend/dashboard/package.json`, `frontend/dashboard/src/` and
+`frontend/dashboard/angular.json` sit at this level, and delete this README once the
 project's own README is in place.
 
-The web app is still at `frontend/` today. The next step renames it to
-`apps/web/` so the two apps sit side by side; see
+The web app sits at `frontend/web/`, so the two apps are side by side; see
 [`../../docs/target-architecture.md`](../../docs/target-architecture.md).
 
 ## What it talks to

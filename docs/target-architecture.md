@@ -8,7 +8,7 @@ the reference for the restructure in this branch.
 
 ```text
                     ┌───────────────────────────────┐
-   visitors ───────►│  apps/web  (Next.js 15)       │  public site, 4 locales
+   visitors ───────►│  frontend/web  (Next.js 15)   │  public site, 4 locales
                     │  marketing, tours, forms      │  no admin, no dashboard
                     └───────────┬───────────────────┘
                                 │ fetch (server or browser)
@@ -25,27 +25,30 @@ Three deployables, one database, one identity provider.
 
 | Piece | Repo / location | Runs on |
 | --- | --- | --- |
-| Public web | `apps/web` (today `frontend/`) | Vercel (or any Node host) |
-| Dashboard | `Dashboard-EstateFlow-F` (separate repo, Angular) | static hosting, calls the API |
+| Public web | `frontend/web/` | Vercel (or any Node host) |
+| Dashboard | `frontend/dashboard/` (Angular) | static hosting, calls the API |
 | API | `backend/` | any .NET 10 host (see §6) |
 | Database + storage + auth | Supabase project | Supabase free tier |
-| Schema DDL | `db/` (today `frontend/supabase/`) | applied by hand / CI |
+| Schema DDL | `db/` (today `frontend/web/supabase/`) | applied by hand / CI |
 
-## 2. What moves where
+## 2. What moved where
 
-| Today | Target | Why |
+The first restructure took the admin screens out of the web app and added the
+API. The second put the two front-end apps side by side under `frontend/`.
+
+| Before | After | Why |
 | --- | --- | --- |
-| `frontend/` (Next.js + admin) | `apps/web/` (public site only) | the web app stops carrying the dashboard |
-| `frontend/app/[locale]/admin/**` | deleted here, rebuilt in the Angular app | one dashboard, not two |
+| `frontend/` (Next.js + admin) | `frontend/web/` (public site only) | the web app stops carrying the dashboard |
+| `frontend/app/[locale]/admin/**` | deleted, rebuilt in the Angular app | one dashboard, not two |
 | `frontend/utils/supabase/admin-queries.ts` | deleted | admin reads move behind the API |
 | `frontend/messages/*/admin.json` | deleted | only the retired dashboard used them |
-| `frontend/supabase/*.sql` | `db/` | schema is shared by the web app and the API, not owned by the web app |
-| `frontend/drizzle/` | `db/` (kept as the TypeScript schema mirror, optional) | EF Core is the API's model; Drizzle stays useful for scripts |
-| `backend/` (README only) | `backend/` (real solution) | this PR |
+| `frontend/supabase/*.sql` | still there, moving to `db/` is open | schema is shared by the web app and the API, not owned by the web app |
+| `frontend/drizzle/` | still there, moving to `db/` is open | EF Core is the API's model; Drizzle stays useful for scripts |
+| `backend/` (README only) | `backend/` (real solution) | the first restructure |
+| `apps/dashboard/` (placeholder) | `frontend/dashboard/` | both apps under one folder, as he asked |
 
-`apps/web` is a rename, not a rewrite: nothing inside the Next.js app changes
-except the removals above and the navigation entry that pointed at the old
-dashboard.
+`frontend/web` is the Next.js app, unchanged apart from the removals above and
+the navigation entry that pointed at the old dashboard.
 
 ## 3. ORM: EF Core 9/10 + Npgsql
 
@@ -134,8 +137,9 @@ runs on MonsterASP.NET via GitHub deploy.
    solution (public + admin read/write endpoints), add the dashboard spec, add
    the backend CI job. Nothing merged into production behaviour except the
    dashboard disappearing from the web app.
-2. Rename `frontend/` → `apps/web/`, move `frontend/supabase/` → `db/`, update
-   Vercel root directory and CI paths.
+2. Done: the Next.js app sits at `frontend/web/` and the dashboard placeholder at
+   `frontend/dashboard/`, with the Vercel root directory and the CI paths updated.
+   Still open here: move `frontend/web/supabase/` → `db/`.
 3. Wire the Angular dashboard to `/api/v1/admin/*`, screen by screen, starting
    with the requests inbox (highest daily use).
 4. Move the four public forms from direct Supabase inserts to the API, add rate
@@ -147,7 +151,7 @@ runs on MonsterASP.NET via GitHub deploy.
 ## 8. Open decisions
 
 - ~~Does the dashboard live in this repo or stay in `Dashboard-EstateFlow-F`?~~
-  Decided: it moves into this repo at `apps/dashboard/`. The folder is created
+  Decided: it moves into this repo at `frontend/dashboard/`. The folder is created
   with a README describing the API base URL, the auth flow and the environment
   variables; his Angular project is copied into it, and the tree is tidied once
   it is in. `Dashboard-EstateFlow-F` can stay as the source he copies from.

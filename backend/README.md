@@ -39,7 +39,7 @@ against the database the Next.js app already created, and
 `dotnet ef dbcontext scaffold` can regenerate the model from the live database
 whenever the SQL changes.
 
-The schema itself stays in `../frontend/supabase/*.sql` (moving to `../db/` in
+The schema itself stays in `../frontend/web/supabase/*.sql` (moving to `../db/` in
 the follow-up rename). EF Core is the query layer, not the migration owner: EF
 migrations would fight the SQL files and the RLS policies.
 

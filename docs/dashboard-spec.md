@@ -1,7 +1,7 @@
 # Admin dashboard - behaviour spec (for the Angular rebuild)
 
 This is a capture of the admin dashboard that currently lives inside the Next.js
-app at `frontend/app/[locale]/admin/**`, written so it can be rebuilt in the
+app at `frontend/web/app/[locale]/admin/**`, written so it can be rebuilt in the
 separate Angular dashboard (`Dashboard-EstateFlow-F`) and served by the ASP.NET
 API in `backend/`. It records what the dashboard does today, not what it should
 ideally do; gaps and bugs are listed at the end so they are not copied over by
@@ -113,7 +113,7 @@ capacity, active badge.
   price ≥ 0, name 1–120 chars, amenities up to 50 items.
 
 Images are URLs, not uploads - media is uploaded to Supabase Storage by a script
-(`frontend/scripts/upload-images-to-supabase.mjs`), never from the dashboard.
+(`frontend/web/scripts/upload-images-to-supabase.mjs`), never from the dashboard.
 
 ### 3.4 Tours (`/admin/tours`)
 
@@ -229,8 +229,8 @@ Worth fixing while rebuilding rather than porting:
 6. No audit trail: nothing records who changed a price, a role or a review.
 7. Images can only be set by URL; there is no upload in the dashboard.
 8. `staff` is a dead role: allowed by the DB, unusable in the UI.
-9. `frontend/app/_components/sidebar-nav-item.tsx` and
-   `frontend/app/_components/ui/chart.tsx` are already unreferenced.
+9. `frontend/web/app/_components/sidebar-nav-item.tsx` and
+   `frontend/web/app/_components/ui/chart.tsx` are already unreferenced.
 
 ## 7. How this maps onto the Angular dashboard
 

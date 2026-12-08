@@ -31,7 +31,7 @@ prerendered at build time.
 }
 ```
 
-> Values mirror `frontend/app/_data/site.ts`.
+> Values mirror `frontend/web/app/_data/site.ts`.
 
 ### Non-route HTTP surfaces
 
@@ -48,7 +48,7 @@ prerendered at build time.
 
 ## 2. Data writes (Supabase REST, called from the browser)
 
-Forms use the Supabase client (`frontend/utils/supabase/client.ts`) with the
+Forms use the Supabase client (`frontend/web/utils/supabase/client.ts`) with the
 **publishable key** only. RLS grants the `anon` role `INSERT` on exactly
 these tables — no reads, no updates, no deletes.
 
@@ -65,7 +65,7 @@ these tables — no reads, no updates, no deletes.
 - **Success**: `201 Created` with the inserted row.
 - **Failure modes**: `401` (bad key) · `403` (RLS rejected — usually means
   `schema.sql` wasn't run) · `409` (constraint) · `42501` (permission).
-- Schema source of truth: [`../frontend/supabase/schema.sql`](../frontend/supabase/schema.sql)
+- Schema source of truth: [`../frontend/web/supabase/schema.sql`](../frontend/web/supabase/schema.sql)
   (idempotent; rerun after edits).
 
 ---

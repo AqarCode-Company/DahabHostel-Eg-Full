@@ -3,7 +3,7 @@
 ## Overview
 
 The site is a single **Next.js 15 (App Router)** application living in
-`frontend/`, backed by **Supabase** for form persistence, with
+`frontend/web/`, backed by **Supabase** for form persistence, with
 **next-intl** providing four-locale routing. The repository is structured as
 a monorepo-ready root (docs, CI, future `backend/`) around that one app.
 
@@ -30,17 +30,17 @@ a monorepo-ready root (docs, CI, future `backend/`) around that one app.
 
 | Path | Role |
 | --- | --- |
-| `frontend/` | The entire web app — self-contained `package.json`, lockfile, configs |
-| `frontend/app/[locale]/` | One folder per route; `[locale]` segment carries `en·ar·fr·es` |
-| `frontend/app/_components/` | UI components (`dahab/` feature components + `ui/` primitives) |
-| `frontend/app/_data/` | Typed content fallback modules (tours, rooms, gallery, site settings) |
-| `frontend/app/_config/` | Site-wide configuration (URLs, metadata defaults) |
-| `frontend/app/_lib/` | Helpers (SEO builders, constants) |
-| `frontend/drizzle/` | Drizzle ORM schema (15 tables), db client, and generated migrations |
-| `frontend/messages/` | Translation JSON dictionaries (en, ar, es, fr) for common, nav, footer, legal |
-| `frontend/utils/supabase/` | `client.ts` (browser), `server.ts` (RSC), `middleware.ts` (cookies), `queries.ts` |
-| `frontend/supabase/` | `complete-setup.sql`, `migration.sql`, and `seed.sql` database scripts |
-| `frontend/scripts/` | Database diagnostics, image upload, and WebP optimization pipeline |
+| `frontend/web/` | The entire web app — self-contained `package.json`, lockfile, configs |
+| `frontend/web/app/[locale]/` | One folder per route; `[locale]` segment carries `en·ar·fr·es` |
+| `frontend/web/app/_components/` | UI components (`dahab/` feature components + `ui/` primitives) |
+| `frontend/web/app/_data/` | Typed content fallback modules (tours, rooms, gallery, site settings) |
+| `frontend/web/app/_config/` | Site-wide configuration (URLs, metadata defaults) |
+| `frontend/web/app/_lib/` | Helpers (SEO builders, constants) |
+| `frontend/web/drizzle/` | Drizzle ORM schema (15 tables), db client, and generated migrations |
+| `frontend/web/messages/` | Translation JSON dictionaries (en, ar, es, fr) for common, nav, footer, legal |
+| `frontend/web/utils/supabase/` | `client.ts` (browser), `server.ts` (RSC), `middleware.ts` (cookies), `queries.ts` |
+| `frontend/web/supabase/` | `complete-setup.sql`, `migration.sql`, and `seed.sql` database scripts |
+| `frontend/web/scripts/` | Database diagnostics, image upload, and WebP optimization pipeline |
 | `docs/` · `.github/` · `backend/` | Documentation, DevOps, future API |
 
 ## Request lifecycle
@@ -61,7 +61,7 @@ a monorepo-ready root (docs, CI, future `backend/`) around that one app.
 ## Internationalization
 
 - `defineRouting({ locales: ["en","ar","fr","es"], defaultLocale: "en",
-  localePrefix: "always" })` in `frontend/middleware.ts` is the single source
+  localePrefix: "always" })` in `frontend/web/middleware.ts` is the single source
   of truth for locales.
 - `app/i18n.ts` loads namespaces: `nav`, `hero`, `destinations`, `services`,
   `booking`, `footer`, `about`, `contact`, `legal`. Missing files degrade to
@@ -91,7 +91,7 @@ a monorepo-ready root (docs, CI, future `backend/`) around that one app.
   Facebook/LinkedIn don't render WebP link previews.
 - `next/image` serves AVIF/WebP variants with a 1-year immutable cache
   (see `headers()` in `next.config.js`).
-- `outputFileTracingRoot` is pinned to `frontend/` so builds are hermetic.
+- `outputFileTracingRoot` is pinned to `frontend/web/` so builds are hermetic.
 
 ## Data & security posture
 
@@ -107,7 +107,7 @@ a monorepo-ready root (docs, CI, future `backend/`) around that one app.
 
 | Need | Where |
 | --- | --- |
-| New page | `frontend/app/[locale]/<route>/page.tsx` + `generateMetadata` |
+| New page | `frontend/web/app/[locale]/<route>/page.tsx` + `generateMetadata` |
 | New tour | add to `app/_data/tours-*.ts` (slug drives SSG paths) |
 | New translation key | `messages/<locale>/<ns>.json` (all 4 locales) |
 | New form field | component → Supabase column in `schema.sql` (rerun) |

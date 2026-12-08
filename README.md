@@ -5,7 +5,7 @@
 
 A modern, high-performance, multilingual travel portal and reservation platform built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase (PostgreSQL & Storage)**.
 
-The repository is splitting into three pieces: the public site in `frontend/`, an **ASP.NET Core API** in `backend/`, and a separate **Angular dashboard** (its own repo) that replaces the admin screens that used to live inside the Next.js app. See [`docs/target-architecture.md`](docs/target-architecture.md) for the shape and [`docs/dashboard-spec.md`](docs/dashboard-spec.md) for the rebuild spec.
+The repository is three pieces: the public site in `frontend/web/`, an **ASP.NET Core API** in `backend/`, and the **Angular dashboard** in `frontend/dashboard/`, which replaces the admin screens that used to live inside the Next.js app. See [`docs/target-architecture.md`](docs/target-architecture.md) for the shape and [`docs/dashboard-spec.md`](docs/dashboard-spec.md) for the rebuild spec.
 
 <br />
 
@@ -89,39 +89,27 @@ The repository is splitting into three pieces: the public site in `frontend/`, a
 ## 📁 Repository Layout
 
 ```text
-Wayfera-Full-main/
-├── frontend/                       # Next.js 15 application (Root Directory for Vercel)
-│   ├── app/                        # Next.js App Router (pages, layouts, error boundaries)
-│   │   ├── [locale]/               # Localized pages (en, ar, fr, es)
-│   │   ├── _components/            # UI components (Radix primitives + Dahab features)
-│   │   ├── _data/                  # Static content fallback datasets
-│   │   ├── api/                    # API route handlers
-│   │   └── i18n.ts                 # next-intl configuration loader
-│   ├── drizzle/                    # Drizzle ORM Configuration & Migrations
-│   │   ├── schema.ts               # PostgreSQL Schema for 15 tables & relationships
-│   │   ├── db.ts                   # Lazy PostgreSQL connection singleton
-│   │   └── migrations/             # Generated SQL migration files
-│   ├── messages/                   # Translation dictionaries (en · ar · es · fr)
-│   │   ├── nav.json                # Navigation links and menus
-│   │   ├── footer.json             # Footer links, copyright, address
-│   │   ├── legal.json              # Privacy policy, Terms, Cookies policy
-│   │   └── common.json             # Cookie banner, 404, errors, forms
-│   ├── public/images/              # Optimized WebP local images
-│   ├── scripts/                    # Automation & Maintenance Scripts
-│   │   ├── test-db-connection.mjs  # Supabase REST + Postgres connection tester
-│   │   ├── apply-full-migration.mjs# Direct SQL migration runner
-│   │   ├── fix-rls.mjs             # RLS policy and permission stabilizer
-│   │   ├── upload-images-to-supabase.mjs # Upload local media to Supabase storage
-│   │   └── optimize-images.mjs     # Sharp WebP compressor pipeline
-│   ├── supabase/                   # SQL schemas and seeds
-│   │   ├── complete-setup.sql      # Single-file full schema + seeds + policies
-│   │   ├── migration.sql           # Schema definition DDL
-│   │   └── seed.sql                # Initial hotel content seed data
-│   ├── utils/supabase/             # Supabase SSR client helpers & typed queries
-│   ├── drizzle.config.ts           # Drizzle Kit CLI configuration
-│   ├── package.json                # Pinned to pnpm@12.14.0
-│   └── pnpm-lock.yaml              # Deterministic dependency lockfile
-├── apps/
+DahabHostel-Eg-Full/
+├── frontend/
+│   ├── web/                        # Next.js 15 application (this is the Vercel Root Directory)
+│   │   ├── app/                    # Next.js App Router (pages, layouts, error boundaries)
+│   │   │   ├── [locale]/           # Localized pages (en, ar, fr, es)
+│   │   │   ├── _components/        # UI components (Radix primitives + Dahab features)
+│   │   │   ├── _data/              # Static content fallback datasets
+│   │   │   ├── api/                # API route handlers
+│   │   │   └── i18n.ts             # next-intl configuration loader
+│   │   ├── drizzle/                # Drizzle ORM Configuration & Migrations
+│   │   │   ├── schema.ts           # PostgreSQL Schema for 15 tables & relationships
+│   │   │   ├── db.ts               # Lazy PostgreSQL connection singleton
+│   │   │   └── migrations/         # Generated SQL migration files
+│   │   ├── messages/               # Translation dictionaries (en · ar · es · fr)
+│   │   ├── public/images/          # Optimized WebP local images
+│   │   ├── scripts/                # Automation & Maintenance Scripts
+│   │   ├── supabase/               # SQL schemas and seeds
+│   │   ├── utils/supabase/         # Supabase SSR client helpers & typed queries
+│   │   ├── drizzle.config.ts       # Drizzle Kit CLI configuration
+│   │   ├── package.json            # Pinned to pnpm@12.14.0
+│   │   └── pnpm-lock.yaml          # Deterministic dependency lockfile
 │   └── dashboard/                  # Angular admin dashboard (his app goes here)
 ├── backend/                        # ASP.NET Core API (.NET 10, EF Core + Npgsql)
 │   ├── src/DahabHostel.Api/        # Web host, public + admin endpoints, auth policy
@@ -155,7 +143,7 @@ Wayfera-Full-main/
 
 ```bash
 git clone https://github.com/RealEstate-Global/DahabHostel-Eg-Full.git
-cd DahabHostel-Eg-Full/frontend
+cd DahabHostel-Eg-Full/frontend/web
 
 # Install dependencies using pinned pnpm
 pnpm install
@@ -169,7 +157,7 @@ Copy the example environment file and provide your Supabase credentials:
 cp .env.example .env.local
 ```
 
-Edit `frontend/.env.local`:
+Edit `frontend/web/.env.local`:
 
 ```env
 # Supabase HTTP API (Browser & Server)
@@ -228,7 +216,7 @@ The application features a complete **15-table relational schema** managed via D
 ### Drizzle CLI Commands
 
 ```bash
-cd frontend
+cd frontend/web
 
 # Generate migration SQL from drizzle/schema.ts
 pnpm db:generate
@@ -262,7 +250,7 @@ pnpm db:studio
 
 1. **Import Repository** into Vercel.
 2. In **Project Settings → General**:
-   - Set **Root Directory** to `frontend`.
+   - Set **Root Directory** to `frontend/web`.
    - Framework Preset: **Next.js** (automatically detected).
    - Install Command: *Default* (`pnpm install`).
    - Build Command: *Default* (`next build`).
@@ -281,7 +269,7 @@ pnpm db:studio
 Always verify that your code adheres to all strict rules before pushing:
 
 ```bash
-cd frontend
+cd frontend/web
 
 # 1. Run strict TypeScript check (0 errors expected)
 pnpm typecheck

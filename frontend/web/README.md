@@ -53,7 +53,7 @@ Visit [http://localhost:3000](http://localhost:3000) to view the site.
 ## 📁 Directory Structure
 
 ```text
-frontend/
+frontend/web/
 ├── app/                  # Next.js App Router
 │   ├── [locale]/         # Localized route segments (en, ar, fr, es)
 │   ├── _components/      # UI components (shared, dahab features, radix)
