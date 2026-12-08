@@ -108,11 +108,14 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddPublicFormRateLimiting(builder.Configuration);
+
 var app = builder.Build();
 
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 // Liveness: answers without touching the database, so the host's health check
 // stays cheap and cannot flap when Postgres is briefly unreachable.

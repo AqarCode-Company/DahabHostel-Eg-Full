@@ -40,16 +40,24 @@ public static class PublicEndpoints
             Results.Ok(await catalog.ListApprovedReviewsAsync(ct)));
 
         api.MapPost("/contact", async (ContactRequestDto request, RequestSubmissionService forms, CancellationToken ct) =>
-            Honeypot(request.Website) ?? (await forms.SubmitContactAsync(request, ct)).ToCreated());
+            Honeypot(request.Website) ?? (await forms.SubmitContactAsync(request, ct)).ToCreated())
+            .RequireRateLimiting(RateLimits.PublicForms)
+            .AddEndpointFilter(new BodySizeLimitFilter(16 * 1024));
 
         api.MapPost("/tour-requests", async (TourRequestDto request, RequestSubmissionService forms, CancellationToken ct) =>
-            Honeypot(request.Website) ?? (await forms.SubmitTourRequestAsync(request, ct)).ToCreated());
+            Honeypot(request.Website) ?? (await forms.SubmitTourRequestAsync(request, ct)).ToCreated())
+            .RequireRateLimiting(RateLimits.PublicForms)
+            .AddEndpointFilter(new BodySizeLimitFilter(16 * 1024));
 
         api.MapPost("/bookings", async (BookingRequestDto request, RequestSubmissionService forms, CancellationToken ct) =>
-            Honeypot(request.Website) ?? (await forms.SubmitBookingAsync(request, ct)).ToCreated());
+            Honeypot(request.Website) ?? (await forms.SubmitBookingAsync(request, ct)).ToCreated())
+            .RequireRateLimiting(RateLimits.PublicForms)
+            .AddEndpointFilter(new BodySizeLimitFilter(16 * 1024));
 
         api.MapPost("/airport-pickups", async (AirportPickupDto request, RequestSubmissionService forms, CancellationToken ct) =>
-            Honeypot(request.Website) ?? (await forms.SubmitAirportPickupAsync(request, ct)).ToCreated());
+            Honeypot(request.Website) ?? (await forms.SubmitAirportPickupAsync(request, ct)).ToCreated())
+            .RequireRateLimiting(RateLimits.PublicForms)
+            .AddEndpointFilter(new BodySizeLimitFilter(16 * 1024));
 
         return app;
     }
