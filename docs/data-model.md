@@ -79,8 +79,8 @@ tables: a form submission must never depend on a catalogue row still existing.
 | `frontend/web/supabase/migration.sql` | the incremental fixes applied to the live project after the first setup |
 | `frontend/web/supabase/seed.sql` | the catalogue: rooms, 11 tours with itineraries, fees, gallery, settings |
 
-`scripts/apply-full-migration.mjs` runs a file against the project over the
-session pooler when you have the database password; `scripts/test-db-connection.mjs`
+`supabase/scripts/apply-full-migration.mjs` runs a file against the project over the
+session pooler when you have the database password; `supabase/scripts/test-db-connection.mjs`
 just checks reachability.
 
 ## Conventions

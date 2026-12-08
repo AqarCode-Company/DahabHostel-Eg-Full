@@ -113,10 +113,10 @@ Run with `node`, not through pnpm, because they read `DATABASE_URL` directly.
 
 | Script | Does |
 | --- | --- |
-| `apply-full-migration.mjs` | applies a `.sql` file to the project |
-| `test-db-connection.mjs` | prints whether the connection string works |
-| `assign-admin.mjs` | sets `profiles.role = 'admin'` for one user |
-| `fix-rls.mjs` | re-applies the RLS policies |
+| `supabase/scripts/apply-full-migration.mjs` | applies a `.sql` file to the project |
+| `supabase/scripts/test-db-connection.mjs` | prints whether the connection string works |
+| `supabase/scripts/assign-admin.mjs` | sets `profiles.role = 'admin'` for one user |
+| `supabase/scripts/fix-rls.mjs` | re-applies the RLS policies |
 | `check-dups.mjs`, `check-data-dups.mjs` | report duplicate catalogue rows |
 | `check-locales.mjs` | the same check as `pnpm i18n:check` |
 | `upload-images-to-supabase.mjs` | pushes local images to the `media` bucket |
