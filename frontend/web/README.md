@@ -1,73 +1,63 @@
-# 🏨 Dahab Hostel — Frontend Application
+# 🖥️ Web — Next.js site
 
-This directory contains the core **Next.js 15 (App Router)** application for Dahab Hostel Cairo.
+The public site: four locales, tours, rooms and the booking forms. It is the
+Vercel project `dahab-hostel`, with **Root Directory `frontend/web`**.
 
----
-
-## ⚡ Quick Start
+## Run it
 
 ```bash
-# 1. Install dependencies with pnpm
+cd frontend/web
 pnpm install
-
-# 2. Configure environment variables
-cp .env.example .env.local
-
-# 3. Start development server
-pnpm dev
+cp .env.example .env.local     # Supabase URL and publishable key
+pnpm dev                       # http://localhost:3000 → /en
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) to view the site.
+Node 22 and pnpm 12.14.0; both are pinned in `.nvmrc` and `package.json`.
+Without `.env.local` the site still runs, on the typed content in `app/_data/`.
 
----
+## Commands
 
-## 🛠️ Common Commands
+| Command | Does |
+| --- | --- |
+| `pnpm dev` / `build` / `start` | the Next.js loop |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm lint` | ESLint |
+| `pnpm i18n:check` | every locale has every key |
+| `pnpm db:*` | Drizzle Kit against `DATABASE_URL` |
+| `pnpm images:optimize` | WebP pipeline for `public/images/` |
 
-### Development & Build
-| Command | Action |
-|---|---|
-| `pnpm dev` | Start local development server on port 3000 |
-| `pnpm build` | Create optimized production build (53 pages) |
-| `pnpm start` | Serve production build locally |
-| `pnpm typecheck` | Run strict TypeScript validation (`tsc --noEmit`) |
-| `pnpm lint` | Run ESLint check |
+Environment variables, the script inventory and the conventions:
+[../../docs/development.md](../../docs/development.md).
 
-### Database & Drizzle ORM
-| Command | Action |
-|---|---|
-| `pnpm db:generate` | Generate migration files from `drizzle/schema.ts` |
-| `pnpm db:push` | Push schema directly to Supabase PostgreSQL database |
-| `pnpm db:migrate` | Execute pending migrations |
-| `pnpm db:studio` | Launch Drizzle Studio browser interface |
-
-### Utility Scripts
-| Command | Action |
-|---|---|
-| `node scripts/test-db-connection.mjs` | Test Supabase REST API & PostgreSQL pooler connection |
-| `node scripts/upload-images-to-supabase.mjs` | Upload all local images to Supabase `media` storage bucket |
-| `pnpm images:optimize` | Convert and compress images in `public/images/` to WebP |
-| `pnpm images:optimize:clean` | Optimize images and delete original uncompressed sources |
-
----
-
-## 📁 Directory Structure
+## Structure
 
 ```text
 frontend/web/
-├── app/                  # Next.js App Router
-│   ├── [locale]/         # Localized route segments (en, ar, fr, es)
-│   ├── _components/      # UI components (shared, dahab features, radix)
-│   ├── _data/            # Hardcoded static data fallbacks (rooms, tours, content)
-│   ├── api/              # API route handlers (/api/contact-info)
-│   └── i18n.ts           # next-intl dictionary resolver
-├── drizzle/              # Drizzle ORM schema, client, and migrations
-├── messages/             # Translation JSON files (en, ar, es, fr)
-│   ├── common.json       # Cookie consent, 404, error, contactForm
-│   ├── nav.json          # Main navigation links
-│   ├── footer.json       # Footer links and info
-│   └── legal.json        # Terms, Privacy, Cookies policy
-├── public/               # Static assets & WebP images
-├── scripts/              # Migration, diagnostic, and optimization scripts
-├── supabase/             # Complete SQL migration and seed files
-└── utils/supabase/       # SSR Supabase clients and helper functions
+├── app/
+│   ├── [locale]/          # en, ar, fr, es — every page lives under a locale
+│   ├── _components/       # dahab/ feature components, ui/ Radix primitives
+│   ├── _data/             # typed content modules: tours, rooms, fees, gallery
+│   ├── actions/           # server actions — the only writers
+│   └── api/               # /api/contact-info
+├── drizzle/               # schema mirror + client for the maintenance scripts
+├── messages/<locale>/     # nav, footer, legal, common, auth, confirmation, pages
+├── public/images/         # WebP assets
+├── scripts/               # migration, diagnostics, image pipeline
+├── supabase/              # schema.sql, complete-setup.sql, migration.sql, seed.sql
+├── utils/supabase/        # browser, server and middleware clients
+└── middleware.ts          # locale detection and the NEXT_LOCALE cookie
 ```
+
+## How it fits
+
+The page structure, the request flow and the security model are in
+[../../docs/architecture.md](../../docs/architecture.md). The tables behind the
+content are in [../../docs/data-model.md](../../docs/data-model.md). The site's
+four forms currently write to Supabase directly, not through the API; that
+trade-off is in [../../docs/decisions.md](../../docs/decisions.md).
+
+## Translations
+
+`messages/en/` is the source of truth; `ar`, `fr` and `es` mirror it key for
+key. Arabic is RTL. `frontend/web/docs/localization-audit.md` records the audit
+that established parity.

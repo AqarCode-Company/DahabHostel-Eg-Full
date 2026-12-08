@@ -1,90 +1,75 @@
-# Contributing to Dahab Hostel Cairo
+# 🤝 Contributing
 
-Thanks for your interest in improving the site. This document explains the
-workflow and conventions we follow.
+The process for changing this repository. Setup, commands and code conventions
+live in [docs/development.md](docs/development.md); this file covers the flow
+around them.
 
-## 🍴 Fork & branch model
+## Branch and commit
 
-1. Fork the repository and create your branch from `main`:
+Branch from `main`, one subject per branch:
 
-   ```bash
-   git checkout -b feat/short-description main
-   ```
+| Prefix | Use for |
+| --- | --- |
+| `feat/` | a feature, a page, an endpoint |
+| `fix/` | a bug fix |
+| `docs/` | documentation only |
+| `perf/` | performance work |
+| `refactor/` | behaviour-preserving change |
+| `chore/` | tooling, dependencies, CI |
 
-2. Use conventional prefixes:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org):
+`feat: add language switcher to the header`, `fix: correct the sitemap host`.
+Imperative, lowercase, no trailing period. The body says *why*; the diff says
+what.
 
-   | Prefix | Use for |
-   | --- | --- |
-   | `feat/` | new features or pages |
-   | `fix/` | bug fixes |
-   | `docs/` | documentation only |
-   | `perf/` | performance work (e.g. image pipeline) |
-   | `refactor/` | behaviour-preserving code changes |
-   | `chore/` | tooling, dependencies, CI |
+## The gates
 
-## 🛠️ Development setup
-
-```bash
-cd frontend
-pnpm install
-cp .env.example .env.local   # fill in Supabase values (see README)
-pnpm dev                     # http://localhost:3000
-```
-
-Requirements: **Node.js 22** (`.nvmrc`) and **pnpm 12** (`corepack enable`).
-
-## ✅ Before you open a PR
-
-Run the same gates CI runs:
+CI runs these and a red build blocks the merge. Run them locally first:
 
 ```bash
-cd frontend
-pnpm typecheck   # tsc --noEmit (strict)
-pnpm lint        # eslint
-pnpm build       # production build
+cd frontend/web && pnpm typecheck && pnpm build
+cd backend && dotnet build DahabHostel.sln && dotnet test DahabHostel.sln
 ```
 
-All three must pass. CI (`.github/workflows/ci.yml`) blocks merges otherwise.
+Add `pnpm i18n:check` when you touch `messages/`.
 
-## 📝 Commit messages
+## What a pull request must carry
 
-We use [Conventional Commits](https://www.conventionalcommits.org):
+The template asks for it; this is the reasoning:
 
-```
-feat: add language switcher to the header
-fix: correct robots.ts default host
-perf: convert gallery images to WebP
-```
+- **A summary of the change and why.** Link the issue it closes.
+- **Screenshots for anything visual**, light and dark, and in `ar` as well as
+  `en` if the layout is affected. Arabic is RTL; a change that only looks right
+  in English is not done.
+- **The docs it invalidates, updated in the same pull request.** A new route, a
+  new environment variable or a moved folder is a documentation change.
+- **No secrets.** `.env.local`, `.env`, service-role keys and tokens never enter
+  the history; if one lands, rotate it, do not just delete the file.
 
-- Imperative mood, lowercase, no trailing period.
-- Body explains *why*, not *what* (the diff shows what).
+## Translations
 
-## 🌍 Translations
+`en` is the source of truth. Add the key there first, then `ar`, `fr`, `es`
+(`pnpm i18n:check` fails on a missing key). Keep placeholders (`{count}`,
+`{name}`) intact. Never hard-code user-facing text in a component.
 
-- UI strings live in `frontend/web/messages/<locale>/*.json` — **never** hard-code
-  user-facing text in components.
-- When you add a key, add it to **all four** locales (`en`, `ar`, `fr`, `es`).
-- `en` is the source of truth; translate from English, keep placeholders
-  (`{count}`, `{name}`) intact.
+## Images
 
-## 🖼️ Images
+Add to `frontend/web/public/images/`, then `pnpm images:optimize` (WebP at the
+original resolution). Nothing over 300 KB goes in.
 
-- Drop new images into `frontend/web/public/images/` and run
-  `pnpm images:optimize` (see README → *Image pipeline*).
-- Never commit originals over 300 KB; the pipeline produces WebP at the
-  original resolution.
+## Reviews and merges
 
-## 🧪 Pull request checklist
+- Reviews are about correctness and scope; style is settled by the linter and
+  the conventions in [docs/development.md](docs/development.md).
+- Merges are merge commits. The repository does not squash.
+- A backend-only change still triggers a Vercel rebuild; that is expected.
 
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm build` pass locally
-- [ ] New/changed UI has been checked in dark **and** light mode
-- [ ] All four locales updated for any new strings
-- [ ] Screenshots attached for visual changes
-- [ ] Commit messages follow Conventional Commits
+## Documentation
 
-## 📖 More documentation
+Every fact has exactly one home. Before adding a paragraph, check
+[docs/README.md](docs/README.md) for the file that already owns the subject and
+extend it there instead of repeating it.
 
-- [`docs/architecture.md`](docs/architecture.md) — how the app is structured
-- [`docs/development.md`](docs/development.md) — day-to-day workflow details
-- [`docs/deployment.md`](docs/deployment.md) — release process
-- [`SECURITY.md`](SECURITY.md) — how to report vulnerabilities
+## Security
+
+Never report a vulnerability in a public issue: [SECURITY.md](SECURITY.md).

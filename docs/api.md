@@ -1,144 +1,106 @@
-# 🔌 API reference
+# 🔌 API
 
-The public HTTP surface today is intentionally tiny: the site is a static
-content app whose forms write directly to Supabase with row-level security.
-This document covers **what exists** and **what is contractually planned**
-for the ASP.NET backend (see [`../backend/README.md`](../backend/README.md)).
+Two HTTP surfaces exist: the ASP.NET Core API under `/api/v1`, and one static
+route in the Next.js app. The four public forms still write to Supabase
+directly; that is listed at the end.
 
-> The API in `backend/` is now implemented for the public catalogue and the
-> full admin surface, so section 3 below describes the shipped contract rather
-> than a plan. The admin dashboard itself has been removed from the Next.js app
-> and is being rebuilt in Angular — see [`dashboard-spec.md`](dashboard-spec.md).
+## The API
 
----
+Base URL: `http://localhost:5084` in development, `/api/v1` on any host.
 
-## 1. Current endpoints (Next.js route handlers)
+### Conventions
 
-Base URL: same origin as the site (e.g. `https://dahabhostel.com`).
+- JSON in, JSON out, `camelCase` properties.
+- Auth is a Supabase access token in `Authorization: Bearer <jwt>`. The `Admin`
+  group additionally requires `profiles.role = 'admin'`.
+- Errors: `400` with a validation problem body, `401` missing or invalid token,
+  `403` authenticated but not an admin, `404` unknown id or slug, `409` a
+  conflict the domain refused (for example a role change that would remove the
+  last admin).
+- Paging: `?page=1&pageSize=20` on list endpoints, capped at 100.
+- `GET /health` sits outside the version prefix and returns
+  `{"status":"ok","service":"dahabhostel-api"}`.
 
-### `GET /api/contact-info`
+### Public routes
 
-Public contact details for widgets/fallbacks. **Static** (`force-static`) —
-prerendered at build time.
+| Method | Route | Returns |
+| --- | --- | --- |
+| `GET` | `/api/v1/tours` | active tours |
+| `GET` | `/api/v1/tours/{slug}` | one tour with itinerary and gallery |
+| `GET` | `/api/v1/rooms` | active rooms |
+| `GET` | `/api/v1/gallery` | gallery images |
+| `GET` | `/api/v1/fees` | fee groups with their items |
+| `GET` | `/api/v1/reviews` | approved reviews |
+| `POST` | `/api/v1/contact` | `201` after storing a contact message |
+| `POST` | `/api/v1/tour-requests` | `201` after storing a tour request |
+| `POST` | `/api/v1/bookings` | `201` after storing a booking request |
+| `POST` | `/api/v1/airport-pickups` | `201` after storing a pickup request |
 
-**200 · application/json**
+The four `POST` routes are the same writes the site performs today, so the
+Angular dashboard and any future client share one validation path.
 
-```json
-{
-  "email": "info@dahabhostel.com",
-  "phone": "+20 …",
-  "address": "Downtown Cairo, Egypt"
-}
+```bash
+curl -s localhost:5084/api/v1/tours | jq '.[0]'
+curl -s -X POST localhost:5084/api/v1/bookings \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Sara","email":"sara@example.com","checkIn":"2026-03-01","checkOut":"2026-03-04","guests":2}'
 ```
 
-> Values mirror `frontend/web/app/_data/site.ts`.
+### Admin routes
 
-### Non-route HTTP surfaces
+All under `/api/v1/admin`, all requiring the `Admin` policy.
 
-| Path | Method | Notes |
+| Method | Route | Purpose |
 | --- | --- | --- |
-| `/{locale}/…` | GET | locale-prefixed pages (`en·ar·fr·es`) |
-| `/` | GET | `307` → best-matching `/{locale}` via `Accept-Language` |
-| `/robots.txt` | GET | static rules + sitemap link |
-| `/sitemap.xml` | GET | all locale/prefixed URLs |
-| `/icon.svg` | GET | site icon |
-| `/images/*` | GET | immutable WebP/JPEG assets |
+| `GET` | `/overview` | counts and the latest requests for the dashboard home |
+| `GET` | `/analytics?days=30` | bookings per day, revenue by type |
+| `GET` | `/requests/{kind}` | paged inbox; `kind` is `bookings`, `tour-requests`, `pickups` or `contacts` |
+| `DELETE` | `/requests/{kind}/{id}` | remove one request |
+| `GET` | `/reviews?status=pending` | paged reviews, filterable |
+| `POST` | `/reviews/{id}/approve` | publish a review |
+| `POST` | `/reviews/{id}/unapprove` | hide it again |
+| `DELETE` | `/reviews/{id}` | delete a review |
+| `GET` | `/rooms`, `/tours`, `/blog-posts`, `/gallery`, `/fees` | catalogue lists |
+| `PATCH` | `/rooms/{id}/active`, `/tours/{id}/active` | show or hide a row |
+| `GET` | `/settings` | all settings |
+| `PUT` | `/settings/{key}` | replace one setting |
+| `GET` | `/profiles` | paged users |
+| `PUT` | `/profiles/{id}/role` | change a role, refuses to remove the last admin |
 
----
-
-## 2. Data writes (Supabase REST, called from the browser)
-
-Forms use the Supabase client (`frontend/web/utils/supabase/client.ts`) with the
-**publishable key** only. RLS grants the `anon` role `INSERT` on exactly
-these tables — no reads, no updates, no deletes.
-
-| Table | Form | Notable columns |
-| --- | --- | --- |
-| `contact_messages` | Contact page | `name`, `email`, `message`, `created_at` |
-| `tour_requests` | Tour enquiry | `tour_slug`, `name`, `email`, `phone`, `party_size`, `date`, `message` |
-| `booking_requests` | Room booking | `room_type`, `check_in`, `check_out`, `guests`, `name`, `email`, `phone` |
-| `airport_pickups` | Transfer | `arrival_date`, `flight_number`, `pickup_point`, `passengers`, `name`, `phone` |
-
-- **Endpoint shape** (Supabase auto-REST):
-  `POST https://<ref>.supabase.co/rest/v1/<table>`
-  headers: `apikey: <publishable key>`, `Content-Type: application/json`.
-- **Success**: `201 Created` with the inserted row.
-- **Failure modes**: `401` (bad key) · `403` (RLS rejected — usually means
-  `schema.sql` wasn't run) · `409` (constraint) · `42501` (permission).
-- Schema source of truth: [`../frontend/web/supabase/schema.sql`](../frontend/web/supabase/schema.sql)
-  (idempotent; rerun after edits).
-
----
-
-## 3. Planned REST contract (`/api/v1`, ASP.NET Core)
-
-> Not implemented. This is the agreed contract the frontend will migrate to.
-
-All routes are versioned under `/api/v1`, accept/return JSON, and use
-RFC 9457 problem details for errors.
-
-| Method | Route | Auth | Purpose |
-| --- | --- | --- | --- |
-| `POST` | `/contact` | none* | contact message |
-| `POST` | `/tour-requests` | none* | tour enquiry |
-| `POST` | `/bookings` | none* | room booking request |
-| `POST` | `/airport-pickups` | none* | transfer request |
-| `GET` | `/tours` | none | catalogue (cacheable) |
-| `GET` | `/tours/{slug}` | none | single tour |
-| `GET` | `/availability?from&to` | none | room availability snapshot |
-| `POST` | `/admin/auth` | none | staff login → JWT |
-| `GET` | `/admin/requests` | JWT | staff inbox |
-
-\* rate-limited + bot-protected (honeypot/CAPTCHA) server-side.
-
-### Request example
-
-```http
-POST /api/v1/tour-requests
-Content-Type: application/json
-
-{
-  "tourSlug": "giza-pyramids",
-  "name": "Sara Ahmed",
-  "email": "sara@example.com",
-  "phone": "+201000000000",
-  "partySize": 2,
-  "date": "2026-05-01",
-  "message": "Sunset tour please"
-}
+```bash
+curl -s localhost:5084/api/v1/admin/overview -H "Authorization: Bearer $TOKEN"
 ```
 
-### Response conventions
+The OpenAPI document is served at `/openapi/v1.json` in development
+(`Microsoft.AspNetCore.OpenApi`); point any OpenAPI viewer at it.
 
-| Case | Status | Body |
+## The Next.js route
+
+| Method | Route | Purpose |
 | --- | --- | --- |
-| Created | `201` | `{ "id": "uuid", "createdAt": "ISO-8601" }` |
-| Validation error | `400` | problem details + `errors: { field: [msgs] }` |
-| Rate limited | `429` | problem details + `Retry-After` |
-| Unauthenticated | `401` | problem details |
-| Forbidden | `403` | problem details |
-| Server error | `500` | problem details (no stack traces) |
+| `GET` | `/api/contact-info` | static JSON: phone, WhatsApp, address, socials |
 
-### Migration mapping
+## Writes that bypass the API
 
-| Today | Future |
-| --- | --- |
-| browser → Supabase REST (RLS insert) | browser → `POST /api/v1/…` → server-side Supabase/EF insert |
-| publishable key in bundle | no Supabase keys in the client |
-| Supabase Dashboard for staff | `GET /api/v1/admin/requests` inbox |
+The site's four forms insert straight into Supabase with the anon key, under
+RLS. Each returns the locale-aware confirmation page rather than JSON.
 
----
+| Form | Page | Table |
+| --- | --- | --- |
+| Contact | `/{locale}/contact` | `contact_messages` |
+| Tour request | `/{locale}/tours/{slug}` | `tour_requests` |
+| Booking | `/{locale}/booking` | `booking_requests` |
+| Airport pickup | `/{locale}/airport-pickups` | `airport_pickups` |
 
-## 4. Errors & timeouts
+Both paths apply the same honeypot rule: a filled hidden field returns a
+success response and stores nothing. When the site moves its writes to the API,
+these tables stop accepting anon inserts; see [decisions.md](decisions.md).
 
-- Client fetches from the browser should use a 10–15 s timeout and surface
-  a toast on failure (forms already do).
-- All write endpoints must be idempotent-safe to retry (UUID primary keys,
-  no client-generated duplicates).
+## Adding a route
 
-## 5. Versioning & stability
-
-- Next.js route handlers: unversioned, but effectively immutable — the
-  frontend is the only consumer.
-- Planned API: `/api/v1` prefix; breaking changes require `/api/v2` and a
-  deprecation window documented here.
+1. The use case in `backend/src/DahabHostel.Application/`.
+2. A store interface method, implemented in `Infrastructure`.
+3. The endpoint in `Endpoints/PublicEndpoints.cs` or `Endpoints/AdminEndpoints.cs`.
+4. A test in `tests/DahabHostel.Api.Tests/` for the status code, and one in
+   `Application.Tests` for the rule.
+5. This table.

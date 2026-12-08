@@ -1,123 +1,140 @@
 # 🚀 Deployment
 
-## CI pipeline
+## Topology
 
-Every push and pull request to `main` runs
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml):
-
-```text
-checkout → setup Node 22 (corepack) → pnpm install --frozen-lockfile
-        → pnpm typecheck → pnpm build
+```mermaid
+flowchart TB
+    dev["git push / pull request"] --> ci["GitHub Actions<br/>typecheck, build, dotnet test"]
+    ci -->|"merge to main"| main["main branch"]
+    main --> vercel["Vercel<br/>Root Directory frontend/web"]
+    main --> apihost["API host<br/>MonsterASP.NET / Render / container"]
+    vercel --> domain["dahabhostel.com"]
+    apihost --> apiurl["api.dahabhostel.com"]
+    vercel -.->|"reads and writes"| supa[("Supabase<br/>Postgres, Storage, Auth")]
+    apihost -.->|"EF Core"| supa
+    angular["Angular dashboard<br/>static host"] -.->|"Bearer JWT"| apiurl
 ```
 
-- The build runs in `frontend/web/` with placeholder Supabase env vars — the
-  app compiles without a real backend (forms are simply inert).
-- A red pipeline blocks merges; branch protection should require the
-  `CI / build` check.
-- **Dependabot** ([`.github/dependabot.yml`](../.github/dependabot.yml))
-  opens weekly PRs for pnpm and GitHub Actions updates.
+Three things deploy independently. The database is the shared state; nothing
+else is.
 
-## Environment variables
+## CI
 
-| Variable | Where | Notes |
+`.github/workflows/ci.yml` runs on every push and pull request to `main`, with
+concurrency cancellation so a new push stops the previous run.
+
+| Job | Working directory | Steps |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | build/runtime | required for Supabase client connection |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | build/runtime | required for Supabase public queries and forms |
-| `SUPABASE_SERVICE_ROLE_KEY` | runtime/admin | required for administrative scripts and media upload |
-| `DATABASE_URL` | runtime/admin | pooled PostgreSQL connection for Drizzle ORM |
-| `NEXT_PUBLIC_BASE_URL` | build/runtime | canonical origin for SEO/sitemap (`https://dahabhostel.com`) |
+| `typecheck & build` | `frontend/web` | pnpm install (frozen), `pnpm typecheck`, `pnpm build` |
+| `dotnet build` | `backend` | restore, build Release, `dotnet test` |
 
-Configure them as **repository secrets** in GitHub Actions (for CI) and as **Environment Variables** in Vercel (or your hosting provider).
+The build job reads `NEXT_PUBLIC_SUPABASE_*` from repository secrets and falls
+back to the public anon values, so pull requests from forks still build.
 
-## Hosting options
+## The site on Vercel
 
-### A. Vercel (recommended, zero-config)
+| Setting | Value |
+| --- | --- |
+| Project | `dahab-hostel` |
+| Framework preset | Next.js (auto-detected) |
+| **Root Directory** | **`frontend/web`** |
+| Install command | `pnpm install --frozen-lockfile` |
+| Build command | `pnpm build` |
+| Output | `.next` (default) |
+| Node version | from `.nvmrc` |
+| Domain | `dahabhostel.com`, `www` redirected |
 
-1. Import the repository into Vercel.
-2. In **Project Settings → General**:
-   - Set **Root Directory** to `frontend`.
-   - Framework Preset: **Next.js** (auto-detected).
-   - Leave Build and Install commands as default (`pnpm build`, `pnpm install`).
-3. In **Project Settings → Environment Variables**, add the 5 variables above (Production + Preview).
-4. Point `dahabhostel.com` DNS at Vercel and enable automatic HTTPS.
+Environment variables in Vercel, Production and Preview: `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BASE_URL`.
 
-### B. Self-hosted Node (VPS / Docker)
+The Root Directory moved from `frontend` to `frontend/web` when the apps were
+split. A fresh project, or a fork, needs that value set by hand; without it the
+build fails at install.
+
+**No Ignored Build Step is configured**, so a backend-only merge still rebuilds
+the site. If the noise matters, set an Ignored Build Step of
+`git diff --quiet HEAD^ HEAD -- frontend/web`.
+
+## The API
+
+It is a plain ASP.NET Core app; pick a host.
+
+### MonsterASP.NET (free)
+
+1. Publish: `dotnet publish backend/src/DahabHostel.Api -c Release -o publish`.
+2. Upload `publish/` through the panel's file manager or WebDeploy.
+3. Set the four configuration values from
+   [development.md](development.md#environment-variables) as application
+   settings, with `ASPNETCORE_ENVIRONMENT=Production`.
+4. Point the domain at it and set `Cors__AllowedOrigins__0` to the dashboard
+   origin.
+
+Free plan: 256 MB RAM, one site. Enough for this API; the connection string must
+keep `Maximum Pool Size` low.
+
+### Render, Docker
+
+`backend/Dockerfile` builds the API and serves it on `8080`.
 
 ```bash
-# build machine or CI artifact
-cd frontend
-pnpm install --frozen-lockfile
-pnpm build
-
-# runtime
-pnpm start -- -p 3000          # serves .next/
+docker build -t dahabhostel-api backend
+docker run -p 8080:8080 --env-file backend/.env dahabhostel-api
 ```
 
-Behind a reverse proxy (nginx/Caddy) you must:
+On Render: new Web Service → Docker → root `backend`, health check `/health`.
+The free instance sleeps after idle and takes about 50 seconds to wake, which
+the dashboard should show as a loading state rather than an error.
 
-- forward `Host`, `X-Forwarded-Proto`, `X-Forwarded-For`;
-- serve `/_next/static/*` and `/images/*` with the immutable cache headers
-  already defined in `next.config.js` (or let Node handle them);
-- terminate TLS at the proxy.
+### Any container host
 
-Minimal Dockerfile sketch (multi-stage):
+The image is self-contained; the only requirements are the four environment
+values, outbound HTTPS to Supabase, and a `/health` probe.
 
-```dockerfile
-FROM node:22-alpine AS build
-RUN corepack enable
-WORKDIR /app
-COPY frontend/web/ .
-RUN pnpm install --frozen-lockfile && pnpm build
+## The dashboard
 
-FROM node:22-alpine
-WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=build /app .next .next
-COPY --from=build /app .next/ .next/
-COPY --from=build /app node_modules node_modules
-COPY --from=build /app public public
-COPY --from=build /app package.json package.json
-EXPOSE 3000
-CMD ["pnpm", "start"]
-```
+Static Angular build, hosted anywhere that serves files (Vercel, Netlify, Cloudflare Pages).
+Build with the API base URL and Supabase public values baked in, then add the
+host to `Cors__AllowedOrigins__0`. Details in
+[`../frontend/dashboard/README.md`](../frontend/dashboard/README.md).
 
-> Adjust the COPY layers to your taste; the important part is
-> `NODE_ENV=production` + `pnpm start` serving the prebuilt `.next/`.
+## Database and storage
 
-## Supabase
+| Task | How |
+| --- | --- |
+| Fresh project | run `frontend/web/supabase/complete-setup.sql` in the SQL editor |
+| Schema change | add a file under `frontend/web/supabase/`, apply it, then update the Drizzle mirror and the EF entities |
+| Seed the catalogue | run `seed.sql` |
+| Grant an admin | `node scripts/assign-admin.mjs <email>` |
+| Media | `node scripts/upload-images-to-supabase.mjs` |
 
-- Schema changes: edit `frontend/web/supabase/schema.sql` (keep it
-  idempotent — `create table if not exists`) and re-run it in the SQL
-  editor; no app deploy is needed for additive DDL.
-- Rotate keys in Dashboard → Project Settings → API; update the repo secrets
-  and redeploy.
-- Monitor usage in the Supabase dashboard (Dashboard → Logs / Table Editor).
+Free-tier reality: the project pauses after about a week without activity (the
+first request after that is slow), the database is 500 MB and storage 1 GB.
+Backups are not automatic on the free plan; export the catalogue before a
+schema change.
 
 ## Release checklist
 
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` green locally
-- [ ] All four locales updated for new strings
-- [ ] Images pass through `pnpm images:optimize`
-- [ ] CI green on the PR; reviewed and merged to `main`
-- [ ] Deploy triggered (Vercel auto-deploy, or pull + build on the server)
-- [ ] Smoke test after deploy:
-      `/` redirects to a locale · `/en` renders · `/ar` renders RTL ·
-      one tour page · one form submits · `robots.txt` + `sitemap.xml` 200
-- [ ] Check Open Graph preview (1200×630 `og-cover.jpg`) on
-      Facebook/Twitter/LinkedIn debuggers
+1. CI green on the branch.
+2. `pnpm build` locally if the change touches the site's data layer.
+3. Merge with a merge commit (the repository does not squash).
+4. Watch the Vercel deployment for `main` reach **Ready**.
+5. If the change touches the API, confirm the host redeployed and
+   `GET /health` returns `200`.
+6. Smoke test: home page in `ar` and `en`, one tour page, one form submission.
 
 ## Rollback
 
-- **Vercel**: Deployments → previous successful deployment → *Promote to
-  Production* (instant).
-- **Self-hosted**: `git checkout <last-good-sha>` → `pnpm install
-  --frozen-lockfile` → `pnpm build` → restart the service.
-- Database: `schema.sql` is additive; destructive migrations should ship
-  with a backup step (`pg_dump`) documented in the PR.
+| Layer | How |
+| --- | --- |
+| Site | Vercel → Deployments → the last good one → **Promote to Production**; instant, no rebuild |
+| Code | `git revert -m 1 <merge-commit>` and merge the revert |
+| API | redeploy the previous build, or revert and let CI rebuild |
+| Database | there is no automatic restore on the free plan; undo a schema change with a hand-written reversal, and keep the data export |
 
-## Monitoring & maintenance
+## Monitoring
 
-- **Uptime**: point a monitor at `/en` (200 expected) and `robots.txt`.
-- **Errors**: Vercel Analytics/Sentry or `journalctl` for the Node service.
-- **Dependabot PRs**: merge weekly — CI validates them.
-- **Node upgrades**: bump `.nvmrc` + the CI matrix in one PR.
+- Vercel: deployment status and function logs.
+- Supabase: the dashboard's database and auth logs.
+- API: `/health` for an uptime check; application logs go to stdout.
+- There is no error tracker wired up. Adding one (Sentry free tier) is an open
+  improvement, not a current feature.

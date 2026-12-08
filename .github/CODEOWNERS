@@ -1,12 +1,12 @@
-# Default owners for everything in the repository.
-* @RealEstate-Global/maintainers
+# Default owner for everything in the repository.
+* @AqarCode-Company/maintainers
 
-# DevOps / CI changes need a second pair of eyes.
-/.github/ @RealEstate-Global/maintainers
-/docs/ @RealEstate-Global/maintainers
+# CI, templates and workflows.
+/.github/ @AqarCode-Company/maintainers
 
-# Frontend application code.
-/frontend/ @RealEstate-Global/maintainers
+# Documentation.
+/docs/ @AqarCode-Company/maintainers
 
-# Planned backend (design docs only for now).
-/backend/ @RealEstate-Global/maintainers
+# The two applications and the API.
+/frontend/ @AqarCode-Company/maintainers
+/backend/ @AqarCode-Company/maintainers
