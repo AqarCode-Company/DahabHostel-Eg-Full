@@ -51,6 +51,7 @@ jobs:
         shell: pwsh
         env:
           API_POSTGRES: ${{ secrets.API_POSTGRES }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -73,10 +74,15 @@ jobs:
             $postgres = $raw
           }
 
+          # The project URL comes from the same secret the frontends use, so the API and the
+          # sites can never drift onto different Supabase projects.
+          $supabaseUrl = $env:SUPABASE_URL
+          if ([string]::IsNullOrWhiteSpace($supabaseUrl)) { $supabaseUrl = 'https://gckokgjotdwfhfxplbwj.supabase.co' }
+
           $variables = [ordered]@{
             'ASPNETCORE_ENVIRONMENT'   = 'Production'
             'ConnectionStrings__Postgres' = $postgres
-            'Supabase__Url'            = 'https://gckokgjotdwfhfxplbwj.supabase.co'
+            'Supabase__Url'            = $supabaseUrl
             'Cors__AllowedOrigins__0'  = 'https://dahabhostel.com'
             'Cors__AllowedOrigins__1'  = 'https://www.dahabhostel.com'
             'Cors__AllowedOrigins__2'  = 'https://dashboard-dahab.vercel.app'
