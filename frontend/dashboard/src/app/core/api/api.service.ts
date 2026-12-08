@@ -5,8 +5,13 @@ import { ConfigService } from '../config.service';
 import {
   Analytics,
   BlogPost,
+  BlogPostWrite,
   FeeGroup,
+  FeeGroupWrite,
+  FeeItem,
+  FeeItemWrite,
   GalleryImage,
+  GalleryWrite,
   Overview,
   Paged,
   Profile,
@@ -14,8 +19,11 @@ import {
   RequestRow,
   Review,
   Room,
+  RoomWrite,
   SiteSetting,
   Tour,
+  TourDetail,
+  TourWrite,
 } from './models';
 
 /**
@@ -126,6 +134,84 @@ export class ApiService {
     return this.http.put<SiteSetting>(this.url(`/admin/settings/${encodeURIComponent(key)}`), rawJson, {
       headers: { 'Content-Type': 'application/json' },
     });
+  }
+
+  // ---- writes -------------------------------------------------------------
+
+  createRoom(body: RoomWrite): Observable<Room> {
+    return this.http.post<Room>(this.url('/admin/rooms'), body);
+  }
+
+  updateRoom(id: number, body: RoomWrite): Observable<Room> {
+    return this.http.put<Room>(this.url(`/admin/rooms/${id}`), body);
+  }
+
+  deleteRoom(id: number): Observable<void> {
+    return this.http.delete<void>(this.url(`/admin/rooms/${id}`));
+  }
+
+  tourDetail(id: number): Observable<TourDetail> {
+    return this.http.get<TourDetail>(this.url(`/admin/tours/${id}`));
+  }
+
+  createTour(body: TourWrite): Observable<Tour> {
+    return this.http.post<Tour>(this.url('/admin/tours'), body);
+  }
+
+  updateTour(id: number, body: TourWrite): Observable<Tour> {
+    return this.http.put<Tour>(this.url(`/admin/tours/${id}`), body);
+  }
+
+  deleteTour(id: number): Observable<void> {
+    return this.http.delete<void>(this.url(`/admin/tours/${id}`));
+  }
+
+  createBlogPost(body: BlogPostWrite): Observable<BlogPost> {
+    return this.http.post<BlogPost>(this.url('/admin/blog-posts'), body);
+  }
+
+  updateBlogPost(id: number, body: BlogPostWrite): Observable<BlogPost> {
+    return this.http.put<BlogPost>(this.url(`/admin/blog-posts/${id}`), body);
+  }
+
+  deleteBlogPost(id: number): Observable<void> {
+    return this.http.delete<void>(this.url(`/admin/blog-posts/${id}`));
+  }
+
+  createGalleryImage(body: GalleryWrite): Observable<GalleryImage> {
+    return this.http.post<GalleryImage>(this.url('/admin/gallery'), body);
+  }
+
+  updateGalleryImage(id: number, body: GalleryWrite): Observable<GalleryImage> {
+    return this.http.put<GalleryImage>(this.url(`/admin/gallery/${id}`), body);
+  }
+
+  deleteGalleryImage(id: number): Observable<void> {
+    return this.http.delete<void>(this.url(`/admin/gallery/${id}`));
+  }
+
+  createFeeGroup(body: FeeGroupWrite): Observable<FeeGroup> {
+    return this.http.post<FeeGroup>(this.url('/admin/fee-groups'), body);
+  }
+
+  updateFeeGroup(id: number, body: FeeGroupWrite): Observable<FeeGroup> {
+    return this.http.put<FeeGroup>(this.url(`/admin/fee-groups/${id}`), body);
+  }
+
+  deleteFeeGroup(id: number): Observable<void> {
+    return this.http.delete<void>(this.url(`/admin/fee-groups/${id}`));
+  }
+
+  createFeeItem(body: FeeItemWrite): Observable<FeeItem> {
+    return this.http.post<FeeItem>(this.url('/admin/fee-items'), body);
+  }
+
+  updateFeeItem(id: number, body: FeeItemWrite): Observable<FeeItem> {
+    return this.http.put<FeeItem>(this.url(`/admin/fee-items/${id}`), body);
+  }
+
+  deleteFeeItem(id: number): Observable<void> {
+    return this.http.delete<void>(this.url(`/admin/fee-items/${id}`));
   }
 
   profiles(page = 1, pageSize = 20, search = ''): Observable<Paged<Profile>> {
