@@ -1,0 +1,61 @@
+name: Diagnose DB
+
+# Temporary: works out why the deployed API cannot reach Postgres. Prints the
+# host, port, database and user from DATABASE_URL and tests TCP reachability.
+# It never prints the password.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/api-deploy-ready]
+    paths:
+      - '.github/workflows/diagnose-db.yml'
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Parse and probe
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python3 - <<'PY'
+          import os, socket, urllib.parse, sys
+          raw = os.environ.get("DATABASE_URL", "")
+          print("DATABASE_URL present:", bool(raw), "length:", len(raw))
+          if raw.startswith(("postgres://", "postgresql://")):
+              u = urllib.parse.urlsplit(raw)
+              host, port = u.hostname, u.port or 5432
+              print("form: uri")
+              print("host:", host)
+              print("port:", port)
+              print("database:", u.path.lstrip("/") or "(empty)")
+              print("user:", urllib.parse.unquote(u.username or ""))
+              print("password set:", bool(u.password), "length:", len(u.password or ""))
+          else:
+              print("form: key=value or empty")
+              parts = dict(p.split("=", 1) for p in raw.split(";") if "=" in p)
+              host = parts.get("Host", "")
+              port = int(parts.get("Port", 5432))
+              print("host:", host, "port:", port)
+          if not host:
+              sys.exit(0)
+          try:
+              infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+              seen = sorted({(i[0].name, i[4][0]) for i in infos})
+              print("dns:", seen)
+          except Exception as e:
+              print("dns failed:", e)
+              sys.exit(0)
+          for family, addr in [(f, a) for f, a in [(i[0], i[4][0]) for i in infos]]:
+              s = socket.socket(family, socket.SOCK_STREAM)
+              s.settimeout(8)
+              try:
+                  s.connect((addr, port))
+                  print("tcp ok:", addr, port)
+              except Exception as e:
+                  print("tcp failed:", addr, port, type(e).__name__, e)
+              finally:
+                  s.close()
+          PY
