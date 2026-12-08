@@ -25,6 +25,7 @@ export default async function EntranceFeesPage({ params }: { params: Promise<{ l
           {localizedFees.map((g) => (
             <div key={g.group} className="rounded-2xl bg-surface p-6 shadow-soft ring-subtle">
               <h2 className="font-display text-[22px] text-ink mb-3">{g.group}</h2>
+              {g.tagline && <p className="-mt-2 mb-3 text-sm text-ink-muted">{g.tagline}</p>}
               <table className="w-full text-[14px]">
                 <thead>
                   <tr className="border-b border-line-strong/60 text-start">

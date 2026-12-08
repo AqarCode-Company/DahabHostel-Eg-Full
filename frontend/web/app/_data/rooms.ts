@@ -37,7 +37,7 @@ export const rooms: Room[] = [
   },
   {
     name: "Double; Shared bathroom",
-    price: "1300 EGP",
+    price: "1200 EGP",
     description: "Standard room with 2 Single beds and Fan",
     category: "private",
     image: "/images/tours--collage.webp",
@@ -54,13 +54,6 @@ export const rooms: Room[] = [
     price: "1800 EGP",
     description: "Standard room with 3 Single beds and Fan",
     category: "private",
-    image: "/images/tours--collage.webp",
-  },
-  {
-    name: "Female Dorm Room",
-    price: "600 EGP",
-    description: "Female-only dorm available with a private bathroom and A/C",
-    category: "dorm",
     image: "/images/tours--collage.webp",
   },
 ];
