@@ -1,0 +1,198 @@
+/**
+ * Wire types for the ASP.NET API under /api/v1.
+ *
+ * The API serialises camelCase JSON and returns the entity shapes from
+ * backend/src/DahabHostel.Domain/Entities, so these interfaces mirror those
+ * files field for field. Keep them in step with the backend.
+ */
+
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface OverviewCounts {
+  bookingRequests: number;
+  tourRequests: number;
+  airportPickups: number;
+  contactMessages: number;
+  activeRooms: number;
+  totalRooms: number;
+  activeTours: number;
+  totalTours: number;
+  pendingReviews: number;
+  publishedPosts: number;
+  totalProfiles: number;
+}
+
+export interface DailyCount {
+  date: string;
+  count: number;
+}
+
+export interface NamedCount {
+  name: string;
+  value: number;
+}
+
+export interface RequestActivity {
+  type: string;
+  id: number;
+  name: string;
+  email: string;
+  detail?: string | null;
+  createdAt: string;
+  status?: string | null;
+}
+
+export interface Overview {
+  counts: OverviewCounts;
+  recentActivity: RequestActivity[];
+  bookingsSeries: DailyCount[];
+  requestsByType: NamedCount[];
+}
+
+export interface Analytics {
+  days: number;
+  bookingsSeries: DailyCount[];
+  requestsByType: NamedCount[];
+  rooms: number;
+  activeGuestCapacity: number;
+  tours: number;
+  activeTours: number;
+  averageRating: number | null;
+  totalReviews: number;
+  totalRequests: number;
+}
+
+export type RequestKind = 'bookings' | 'tour-requests' | 'pickups' | 'contacts';
+
+export interface RequestRow {
+  id: number;
+  name: string;
+  email: string;
+  room?: string | null;
+  checkIn?: string | null;
+  checkOut?: string | null;
+  guests?: number | null;
+  message?: string | null;
+  period?: string | null;
+  destinations?: string | null;
+  phone?: string | null;
+  airport?: string | null;
+  arrivalDate?: string | null;
+  arrivalTime?: string | null;
+  flightNo?: string | null;
+  persons?: number | null;
+  subject?: string | null;
+  createdAt: string;
+}
+
+export interface Room {
+  id: number;
+  name: string;
+  slug: string;
+  priceEgp: number;
+  priceLabel: string;
+  description?: string | null;
+  category: string;
+  capacity?: number | null;
+  amenities: string[];
+  imageUrl?: string | null;
+  sortOrder?: number | null;
+  isActive?: boolean | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Tour {
+  id: number;
+  slug: string;
+  title: string;
+  cardTitle?: string | null;
+  category: string;
+  duration?: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
+  highlights: string[];
+  inclusions: string[];
+  exclusions: string[];
+  notes: string[];
+  sortOrder?: number | null;
+  isActive?: boolean | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  content?: string | null;
+  imageUrl?: string | null;
+  authorId?: string | null;
+  isPublished?: boolean | null;
+  publishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GalleryImage {
+  id: number;
+  imageUrl: string;
+  caption?: string | null;
+  groupTag?: string | null;
+  sortOrder?: number | null;
+  createdAt: string;
+}
+
+export interface FeeItem {
+  id: number;
+  groupId: number;
+  siteName: string;
+  price: string;
+  isAddon?: boolean | null;
+  sortOrder?: number | null;
+}
+
+export interface FeeGroup {
+  id: number;
+  groupName: string;
+  tagline?: string | null;
+  note?: string | null;
+  sortOrder?: number | null;
+  items: FeeItem[];
+}
+
+export interface Review {
+  id: number;
+  authorName: string;
+  authorEmail?: string | null;
+  userId?: string | null;
+  rating?: number | null;
+  title?: string | null;
+  body: string;
+  isApproved?: boolean | null;
+  createdAt: string;
+}
+
+export interface SiteSetting {
+  key: string;
+  value: string;
+  updatedAt: string;
+}
+
+export interface Profile {
+  id: string;
+  email?: string | null;
+  fullName?: string | null;
+  avatarUrl?: string | null;
+  role: string;
+  phone?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

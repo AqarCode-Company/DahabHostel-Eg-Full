@@ -1,347 +1,170 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { ButtonComponent } from '../../shared/ui/button.component';
-import { InputComponent } from '../../shared/ui/input.component';
-import { SelectComponent, type SelectOption } from '../../shared/ui/select.component';
-import { TooltipComponent } from '../../shared/ui/tooltip.component';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ApiService } from '../../core/api/api.service';
+import { apiErrorMessage } from '../../core/api/errors';
+import { SiteSetting } from '../../core/api/models';
+import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
+/**
+ * Site settings are JSON documents keyed by name; the website reads them as they
+ * are. The editor validates the JSON before sending so a stray comma cannot
+ * break the public pages.
+ */
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonComponent, InputComponent, SelectComponent, TooltipComponent],
+  imports: [CommonModule, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="animate-in space-y-6">
-      <!-- Header -->
-      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p class="eyebrow mb-2">Preferences</p>
-          <h1 class="font-display text-3xl font-bold tracking-[-0.04em] text-[var(--ink)]">Settings</h1>
-          <p class="mt-1 text-sm text-[var(--ink-muted)]">Manage your account and application preferences.</p>
-        </div>
-      </div>
+    <app-page-header
+      eyebrow="Admin"
+      title="Site settings"
+      subtitle="The JSON documents the website reads for contact details, hero text and toggles. Changes go live as soon as they are saved.">
+      <button class="btn-secondary h-10" (click)="fetch()" [disabled]="loading()">
+        <i class="pi pi-refresh mr-2 text-xs" [class.animate-spin]="loading()"></i>
+        Refresh
+      </button>
+    </app-page-header>
 
-      <!-- Account Settings -->
-      <div class="dashboard-card">
-        <div class="border-b border-[var(--line)] pb-4 mb-6">
-          <h2 class="text-lg font-bold text-[var(--ink)]">Account settings</h2>
-          <p class="text-sm text-[var(--ink-muted)] mt-1">Update your profile information</p>
-        </div>
-        <form [formGroup]="accountForm" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <app-input
-              type="text"
-              label="First name"
-              placeholder="John"
-              formControlName="firstName">
-            </app-input>
-            <app-input
-              type="text"
-              label="Last name"
-              placeholder="Doe"
-              formControlName="lastName">
-            </app-input>
-          </div>
-          <app-input
-            type="email"
-            label="Email address"
-            placeholder="john@example.com"
-            formControlName="email">
-          </app-input>
-          <app-input
-            type="tel"
-            label="Phone number"
-            placeholder="+1 (555) 123-4567"
-            formControlName="phone">
-          </app-input>
-          <div class="flex gap-3 pt-4 border-t border-[var(--line)]">
-            <app-button
-              variant="primary"
-              size="md"
-              label="Save changes"
-              (click)="saveAccountSettings()">
-            </app-button>
-            <app-button
-              variant="secondary"
-              size="md"
-              label="Cancel"
-              (click)="resetAccountForm()">
-            </app-button>
-          </div>
-        </form>
-      </div>
+    <p
+      *ngIf="error()"
+      class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-sm text-rose-800">
+      <i class="pi pi-exclamation-triangle"></i>
+      <span class="min-w-0 flex-1">{{ error() }}</span>
+      <button class="btn-secondary h-9" (click)="fetch()">Try again</button>
+    </p>
 
-      <!-- Notification Preferences -->
-      <div class="dashboard-card">
-        <div class="border-b border-[var(--line)] pb-4 mb-6">
-          <h2 class="text-lg font-bold text-[var(--ink)]">Notification preferences</h2>
-          <p class="text-sm text-[var(--ink-muted)] mt-1">Control how and when you receive notifications</p>
+    <div *ngIf="loading()" class="space-y-3">
+      <div *ngFor="let placeholder of [1, 2, 3]" class="dashboard-card h-24 animate-pulse"></div>
+    </div>
+
+    <div *ngIf="!loading()" class="space-y-3">
+      <article *ngFor="let setting of settings()" class="dashboard-card">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="truncate text-sm font-semibold text-[var(--ink)]">{{ setting.key }}</h2>
+            <p class="text-[11px] text-[var(--ink-muted)]">
+              Updated {{ setting.updatedAt | date: 'd MMM y, HH:mm' }}
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span
+              *ngIf="savedKey() === setting.key"
+              class="text-[11px] font-semibold text-[var(--brand-dark)]">
+              Saved
+            </span>
+            <button class="btn-secondary h-9 px-3 text-xs" (click)="startEdit(setting)">
+              {{ editingKey() === setting.key ? 'Close' : 'Edit' }}
+            </button>
+          </div>
         </div>
-        <div class="space-y-4">
-          <label class="flex items-center justify-between p-4 rounded-xl border border-[var(--line)] hover:bg-[var(--surface-muted)] cursor-pointer transition">
-            <div class="flex items-center gap-3">
-              <input
-                type="checkbox"
-                [(ngModel)]="emailNotifications"
-                class="w-4 h-4 rounded border-[var(--line)] bg-[var(--surface-muted)] cursor-pointer accent-[var(--brand)]">
-              <div>
-                <p class="text-sm font-medium text-[var(--ink)]">Email notifications</p>
-                <p class="text-xs text-[var(--ink-muted)]">Receive updates via email</p>
-              </div>
-            </div>
-            <app-tooltip text="Control email notification settings" position="left">
-              <i class="pi pi-info-circle text-[var(--ink-muted)]"></i>
-            </app-tooltip>
+
+        <pre
+          *ngIf="editingKey() !== setting.key"
+          class="mt-3 max-h-40 overflow-auto rounded-xl bg-[var(--surface-muted)] p-3 text-[11px] leading-relaxed text-[var(--ink-muted)]">{{ pretty(setting.value) }}</pre>
+
+        <div *ngIf="editingKey() === setting.key" class="mt-3">
+          <label class="block">
+            <span class="mb-1.5 block text-xs font-semibold text-[var(--ink)]">Value (JSON)</span>
+            <textarea
+              class="input-field min-h-[10rem] w-full font-mono text-xs leading-relaxed"
+              [value]="draft()"
+              (input)="draft.set($any($event.target).value)"
+              spellcheck="false"></textarea>
           </label>
-
-          <label class="flex items-center justify-between p-4 rounded-xl border border-[var(--line)] hover:bg-[var(--surface-muted)] cursor-pointer transition">
-            <div class="flex items-center gap-3">
-              <input
-                type="checkbox"
-                [(ngModel)]="propertyAlerts"
-                class="w-4 h-4 rounded border-[var(--line)] bg-[var(--surface-muted)] cursor-pointer accent-[var(--brand)]">
-              <div>
-                <p class="text-sm font-medium text-[var(--ink)]">Property alerts</p>
-                <p class="text-xs text-[var(--ink-muted)]">Get notified about property updates</p>
-              </div>
-            </div>
-            <app-tooltip text="Property status changes and maintenance alerts" position="left">
-              <i class="pi pi-info-circle text-[var(--ink-muted)]"></i>
-            </app-tooltip>
-          </label>
-
-          <label class="flex items-center justify-between p-4 rounded-xl border border-[var(--line)] hover:bg-[var(--surface-muted)] cursor-pointer transition">
-            <div class="flex items-center gap-3">
-              <input
-                type="checkbox"
-                [(ngModel)]="tenantNotifications"
-                class="w-4 h-4 rounded border-[var(--line)] bg-[var(--surface-muted)] cursor-pointer accent-[var(--brand)]">
-              <div>
-                <p class="text-sm font-medium text-[var(--ink)]">Tenant notifications</p>
-                <p class="text-xs text-[var(--ink-muted)]">Updates about tenant applications and inquiries</p>
-              </div>
-            </div>
-            <app-tooltip text="New tenant applications and inquiries" position="left">
-              <i class="pi pi-info-circle text-[var(--ink-muted)]"></i>
-            </app-tooltip>
-          </label>
-
-          <div class="flex gap-3 pt-4 border-t border-[var(--line)]">
-            <app-button
-              variant="primary"
-              size="md"
-              label="Save preferences"
-              (click)="saveNotificationPreferences()">
-            </app-button>
+          <p *ngIf="draftError()" class="mt-2 text-xs text-rose-700">{{ draftError() }}</p>
+          <div class="mt-3 flex items-center gap-2">
+            <button class="btn-primary h-9 px-4 text-xs" [disabled]="saving()" (click)="save(setting)">
+              {{ saving() ? 'Saving…' : 'Save' }}
+            </button>
+            <button class="btn-secondary h-9 px-4 text-xs" (click)="cancel()">Cancel</button>
           </div>
         </div>
-      </div>
+      </article>
 
-      <!-- Appearance Settings -->
-      <div class="dashboard-card">
-        <div class="border-b border-[var(--line)] pb-4 mb-6">
-          <h2 class="text-lg font-bold text-[var(--ink)]">Appearance</h2>
-          <p class="text-sm text-[var(--ink-muted)] mt-1">Customize how the application looks</p>
-        </div>
-        <form [formGroup]="appearanceForm" class="space-y-4">
-          <app-select
-            label="Theme"
-            [options]="themeOptions"
-            formControlName="theme"
-            placeholder="Select theme">
-          </app-select>
-          <app-select
-            label="Language"
-            [options]="languageOptions"
-            formControlName="language"
-            placeholder="Select language">
-          </app-select>
-          <div class="flex gap-3 pt-4 border-t border-[var(--line)]">
-            <app-button
-              variant="primary"
-              size="md"
-              label="Save appearance"
-              (click)="saveAppearanceSettings()">
-            </app-button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Privacy & Security -->
-      <div class="dashboard-card">
-        <div class="border-b border-[var(--line)] pb-4 mb-6">
-          <h2 class="text-lg font-bold text-[var(--ink)]">Privacy & security</h2>
-          <p class="text-sm text-[var(--ink-muted)] mt-1">Manage your security settings</p>
-        </div>
-        <div class="space-y-4">
-          <div class="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)]">
-            <div class="flex justify-between items-center">
-              <div>
-                <p class="text-sm font-medium text-[var(--ink)]">Change password</p>
-                <p class="text-xs text-[var(--ink-muted)] mt-1">Update your login password</p>
-              </div>
-              <app-button
-                variant="secondary"
-                size="sm"
-                label="Change"
-                (click)="changePassword()">
-              </app-button>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)]">
-            <div class="flex justify-between items-center">
-              <div>
-                <p class="text-sm font-medium text-[var(--ink)]">Two-factor authentication</p>
-                <p class="text-xs text-[var(--ink-muted)] mt-1">Add an extra layer of security</p>
-              </div>
-              <app-button
-                variant="secondary"
-                size="sm"
-                label="{{ twoFactorEnabled() ? 'Disable' : 'Enable' }}"
-                (click)="toggleTwoFactor()">
-              </app-button>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)]">
-            <div class="flex justify-between items-center">
-              <div>
-                <p class="text-sm font-medium text-[var(--ink)]">Active sessions</p>
-                <p class="text-xs text-[var(--ink-muted)] mt-1">Manage your logged-in devices</p>
-              </div>
-              <app-button
-                variant="secondary"
-                size="sm"
-                label="Manage"
-                (click)="manageSessions()">
-              </app-button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Danger Zone -->
-      <div class="dashboard-card border border-rose-200 dark:border-rose-900/30">
-        <div class="border-b border-rose-200 dark:border-rose-900/30 pb-4 mb-6">
-          <h2 class="text-lg font-bold text-rose-600">Danger zone</h2>
-          <p class="text-sm text-rose-600/70 mt-1">Irreversible actions</p>
-        </div>
-        <div class="space-y-3">
-          <div class="p-4 rounded-xl border border-rose-200 dark:border-rose-900/30 bg-rose-50 dark:bg-rose-950/20">
-            <div class="flex justify-between items-center">
-              <div>
-                <p class="text-sm font-medium text-rose-900 dark:text-rose-200">Delete account</p>
-                <p class="text-xs text-rose-900/70 dark:text-rose-200/70 mt-1">Permanently remove your account and all data</p>
-              </div>
-              <app-button
-                variant="danger"
-                size="sm"
-                label="Delete"
-                (click)="deleteAccount()">
-              </app-button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <p *ngIf="settings().length === 0" class="dashboard-card text-center text-sm text-[var(--ink-muted)]">
+        No settings are stored yet.
+      </p>
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-    }
-  `]
 })
-export class SettingsComponent {
-  private fb = inject(FormBuilder);
-  private router = inject(Router);
+export class SettingsComponent implements OnInit {
+  private readonly api = inject(ApiService);
 
-  // Signals
-  emailNotifications = signal(true);
-  propertyAlerts = signal(true);
-  tenantNotifications = signal(false);
-  twoFactorEnabled = signal(false);
+  readonly settings = signal<SiteSetting[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly editingKey = signal<string | null>(null);
+  readonly savedKey = signal<string | null>(null);
+  readonly draft = signal('');
+  readonly draftError = signal<string | null>(null);
+  readonly saving = signal(false);
 
-  // Forms
-  accountForm: FormGroup;
-  appearanceForm: FormGroup;
+  ngOnInit(): void {
+    this.fetch();
+  }
 
-  // Options
-  themeOptions: SelectOption[] = [
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
-    { value: 'system', label: 'System' }
-  ];
-
-  languageOptions: SelectOption[] = [
-    { value: 'en', label: 'English' },
-    { value: 'es', label: 'Spanish' },
-    { value: 'fr', label: 'French' },
-    { value: 'ar', label: 'Arabic' }
-  ];
-
-  constructor() {
-    this.accountForm = this.fb.group({
-      firstName: ['John', Validators.required],
-      lastName: ['Doe', Validators.required],
-      email: ['john.doe@example.com', [Validators.required, Validators.email]],
-      phone: ['+1 (555) 123-4567', Validators.required]
-    });
-
-    this.appearanceForm = this.fb.group({
-      theme: ['system', Validators.required],
-      language: ['en', Validators.required]
+  fetch(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.settings().subscribe({
+      next: (settings) => {
+        this.settings.set(settings);
+        this.loading.set(false);
+      },
+      error: (error) => {
+        this.settings.set([]);
+        this.error.set(apiErrorMessage(error, 'Could not load settings'));
+        this.loading.set(false);
+      },
     });
   }
 
-  saveAccountSettings(): void {
-    if (this.accountForm.valid) {
-      console.log('Saving account settings:', this.accountForm.value);
-      // API call would go here
+  pretty(value: string): string {
+    try {
+      return JSON.stringify(JSON.parse(value), null, 2);
+    } catch {
+      return value;
     }
   }
 
-  resetAccountForm(): void {
-    this.accountForm.reset({
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john.doe@example.com',
-      phone: '+1 (555) 123-4567'
-    });
-  }
-
-  saveNotificationPreferences(): void {
-    console.log('Saving notification preferences:', {
-      emailNotifications: this.emailNotifications(),
-      propertyAlerts: this.propertyAlerts(),
-      tenantNotifications: this.tenantNotifications()
-    });
-  }
-
-  saveAppearanceSettings(): void {
-    if (this.appearanceForm.valid) {
-      console.log('Saving appearance settings:', this.appearanceForm.value);
+  startEdit(setting: SiteSetting): void {
+    if (this.editingKey() === setting.key) {
+      this.cancel();
+      return;
     }
+    this.editingKey.set(setting.key);
+    this.savedKey.set(null);
+    this.draftError.set(null);
+    this.draft.set(this.pretty(setting.value));
   }
 
-  changePassword(): void {
-    console.log('Opening change password dialog');
+  cancel(): void {
+    this.editingKey.set(null);
+    this.draftError.set(null);
   }
 
-  toggleTwoFactor(): void {
-    this.twoFactorEnabled.update(v => !v);
-    console.log('Two-factor authentication:', this.twoFactorEnabled() ? 'enabled' : 'disabled');
-  }
-
-  manageSessions(): void {
-    console.log('Opening active sessions dialog');
-  }
-
-  deleteAccount(): void {
-    if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
-      console.log('Deleting account...');
+  save(setting: SiteSetting): void {
+    const raw = this.draft();
+    try {
+      JSON.parse(raw);
+    } catch {
+      this.draftError.set('That is not valid JSON. Fix it before saving.');
+      return;
     }
+    this.draftError.set(null);
+    this.saving.set(true);
+    this.api.putSetting(setting.key, raw).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.editingKey.set(null);
+        this.savedKey.set(setting.key);
+        this.fetch();
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.draftError.set(apiErrorMessage(error, 'Could not save the setting'));
+      },
+    });
   }
 }

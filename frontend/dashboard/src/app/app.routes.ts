@@ -1,64 +1,85 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
+import { ShellComponent } from './shared/layout/shell.component';
 
+/**
+ * Routes mirror docs/dashboard-spec.md. Every path below exists as a screen, so
+ * no navigation item can land on a missing page.
+ */
 export const routes: Routes = [
   {
+    path: 'login',
+    title: 'Sign in | Dahab Hostel admin',
+    loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
     path: '',
-    redirectTo: '/dashboard',
-    pathMatch: 'full'
+    component: ShellComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'overview' },
+      {
+        path: 'overview',
+        title: 'Overview | Dahab Hostel admin',
+        loadComponent: () =>
+          import('./features/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+      {
+        path: 'analytics',
+        title: 'Analytics | Dahab Hostel admin',
+        loadComponent: () =>
+          import('./features/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+      },
+      {
+        path: 'requests/:kind',
+        title: 'Requests | Dahab Hostel admin',
+        loadComponent: () =>
+          import('./features/requests/requests.component').then((m) => m.RequestsComponent),
+      },
+      {
+        path: 'reviews',
+        title: 'Reviews | Dahab Hostel admin',
+        loadComponent: () =>
+          import('./features/reviews/reviews.component').then((m) => m.ReviewsComponent),
+      },
+      {
+        path: 'rooms',
+        title: 'Rooms | Dahab Hostel admin',
+        loadComponent: () => import('./features/rooms/rooms.component').then((m) => m.RoomsComponent),
+      },
+      {
+        path: 'tours',
+        title: 'Tours | Dahab Hostel admin',
+        loadComponent: () => import('./features/tours/tours.component').then((m) => m.ToursComponent),
+      },
+      {
+        path: 'blog',
+        title: 'Blog | Dahab Hostel admin',
+        loadComponent: () => import('./features/blog/blog.component').then((m) => m.BlogComponent),
+      },
+      {
+        path: 'gallery',
+        title: 'Gallery | Dahab Hostel admin',
+        loadComponent: () =>
+          import('./features/gallery/gallery.component').then((m) => m.GalleryComponent),
+      },
+      {
+        path: 'fees',
+        title: 'Fees | Dahab Hostel admin',
+        loadComponent: () => import('./features/fees/fees.component').then((m) => m.FeesComponent),
+      },
+      {
+        path: 'users',
+        title: 'Users | Dahab Hostel admin',
+        loadComponent: () => import('./features/users/users.component').then((m) => m.UsersComponent),
+      },
+      {
+        path: 'settings',
+        title: 'Settings | Dahab Hostel admin',
+        loadComponent: () =>
+          import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+      },
+    ],
   },
-  {
-    path: 'auth',
-    loadChildren: () => import('./features/auth/auth.routes').then(m => m.AUTH_ROUTES)
-  },
-  {
-    path: 'dashboard',
-    loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'properties',
-    loadComponent: () => import('./features/property-listing/property-listing.component').then(m => m.PropertyListingComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'properties/:id',
-    loadComponent: () => import('./features/property-detail/property-detail.component').then(m => m.PropertyDetailComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'map',
-    loadComponent: () => import('./features/map/map.component').then(m => m.MapComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'tenants',
-    loadComponent: () => import('./features/tenant-management/tenant-management.component').then(m => m.TenantManagementComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'financial-analytics',
-    loadComponent: () => import('./features/financial-analytics/financial-analytics.component').then(m => m.FinancialAnalyticsComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'work-orders',
-    loadComponent: () => import('./features/work-order/work-order.component').then(m => m.WorkOrderComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'reporting',
-    loadComponent: () => import('./features/reporting/reporting.component').then(m => m.ReportingComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'notifications',
-    loadComponent: () => import('./features/notifications/notification-center.component').then(m => m.NotificationCenterComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'settings',
-    loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent),
-    canActivate: [authGuard]
-  }
+  { path: '**', redirectTo: '' },
 ];

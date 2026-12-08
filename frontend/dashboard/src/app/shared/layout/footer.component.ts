@@ -1,19 +1,19 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="mt-12 border-t border-[var(--line)] bg-[var(--surface)] py-5 text-[var(--ink-muted)]">
-      <div class="mx-auto max-w-[1500px] px-6">
-        <div class="text-center text-xs">
-          <p>&copy; 2024 EstateFlow. All rights reserved.</p>
-        </div>
+    <footer class="border-t border-[var(--line)] px-4 py-4 text-xs text-[var(--ink-muted)] sm:px-6 xl:px-10">
+      <div class="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-2">
+        <p>Dahab Hostel admin console</p>
+        <p class="flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-[var(--brand)]"></span>
+          Requests and content data come live from the hostel API
+        </p>
       </div>
     </footer>
-  `
+  `,
 })
 export class FooterComponent {}

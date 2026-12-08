@@ -1,198 +1,69 @@
-# Real Estate Analytics & Property Management Platform
+# Dahab Hostel admin console
 
-A comprehensive property management platform built with Angular 18, featuring real-time analytics, interactive maps, tenant management, and financial reporting.
+Angular 18 console for running dahabhostel.com: the request inbox, rooms, tours,
+reviews, blog, gallery, fees, accounts and site settings. It reads and writes the
+hostel API in `backend/` (ASP.NET, `/api/v1`) and signs in with the same Supabase
+accounts the website uses.
 
-![Angular](https://img.shields.io/badge/Angular-18.2-red?logo=angular)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue?logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8?logo=tailwindcss)
-![NgRx](https://img.shields.io/badge/NgRx-18.1-purple?logo=ngrx)
-![License](https://img.shields.io/badge/License-MIT-green)
+## Screens
 
-## 🚀 Features
+| Route | What it does |
+| --- | --- |
+| `/overview` | Live counts, booking trend, latest requests |
+| `/analytics` | Demand over 7/14/30/90 days from the API's own aggregation |
+| `/requests/bookings`, `/requests/tour-requests`, `/requests/pickups`, `/requests/contacts` | Request inbox, search, paging, delete |
+| `/reviews` | Approve, unpublish or delete guest reviews |
+| `/rooms`, `/tours` | What the website shows, with a hide/show switch |
+| `/blog`, `/gallery`, `/fees` | Published content and the price tables |
+| `/users` | Accounts and roles (guest, staff, admin) |
+| `/settings` | The JSON documents the website reads |
 
-### 📊 Dashboard & Analytics
-- Real-time KPI cards (properties, occupancy rate, revenue, ROI)
-- Interactive property distribution charts (by type and location)
-- 30-day trend indicators
-- Critical alerts system
-- Quick-access navigation
+## How it talks to the API
 
-### 🏢 Property Management
-- Advanced property listings with virtual scrolling
-- Multi-filter search (price, location, status, type, occupancy)
-- Bulk actions (status updates, export)
-- Detailed property views with photo galleries
-- Interactive maps with Leaflet integration
-- Property clustering and heat maps
+- `apiBaseUrl` comes from `runtime-config.json`, falling back to the value
+  compiled from `src/environments/environment.ts`. Editing the deployed
+  `runtime-config.json` re-points a build without rebuilding it.
+- The Supabase access token is sent as `Authorization: Bearer` on API requests
+  only, and never to the website's image host.
+- The API decides who is an admin from `profiles.role`; the console never
+  guesses. A 401 returns to sign-in, a 403 shows a banner saying the account is
+  not an admin, and API refusals are shown with the reason the API gave.
+- Image paths from the database are website-relative, so they are resolved
+  against `mediaBaseUrl` (the website host).
 
-### 👥 Tenant Management
-- Comprehensive tenant profiles
-- Lease tracking with renewal alerts
-- Payment history and overdue tracking
-- Document management
-- Communication logs
+## Sign in
 
-### 💰 Financial Analytics
-- Revenue and expense breakdowns
-- ROI calculations per property
-- Cash flow analysis
-- Year-over-year comparisons
-- 12-month revenue projections
-- Export to PDF/Excel
+Supabase Auth, password grant (`POST /auth/v1/token?grant_type=password`) with
+the project's public anon key. The account needs `role = 'admin'` in
+`profiles`; `staff` accounts can sign in but the API refuses admin routes.
 
-### 🔧 Work Order Management
-- Priority-based work order queue
-- Vendor assignment and tracking
-- Status updates with notifications
-- Cost tracking and budget management
-- Photo and note attachments
-
-### 📈 Reporting
-- Pre-built report templates
-- Custom report builder
-- Scheduled report generation
-- Export to PDF, Excel, CSV
-- Report history and download
-
-### 🌐 Multi-Language Support
-- English (LTR) and Arabic (RTL)
-- Locale-aware formatting
-- Language switcher without page reload
-- Persistent language preferences
-
-### ♿ Accessibility
-- WCAG 2.2 Level AA compliant
-- Full keyboard navigation
-- Screen reader support
-- High contrast ratios
-- ARIA labels and live regions
-
-## 🛠️ Tech Stack
-
-- **Framework**: Angular 18 (Standalone Components, Signals)
-- **State Management**: NgRx (Store, Effects)
-- **Styling**: Tailwind CSS
-- **Maps**: Leaflet
-- **Charts**: Chart.js
-- **Build Tool**: esbuild (via Angular CLI)
-- **Language**: TypeScript 5.5 (Strict Mode)
-
-## 📋 Prerequisites
-
-- Node.js 18+ and npm
-- Angular CLI 18+
-- Git
-
-## 🚀 Getting Started
-
-### Installation
+## Local development
 
 ```bash
-# Clone the repository
-git clone https://github.com/Mostafa-SAID7/real-estate-platform.git
-cd real-estate-platform
-
-# Install dependencies
-npm install
-
-# Start development server
-npm start
+npm ci
+npm start                 # http://localhost:4200
 ```
 
-The application will be available at `http://localhost:4200`
-
-### Build
+The API needs to be running and listed in `Cors:AllowedOrigins` (the default
+there is `http://localhost:4200`). Point `apiBaseUrl` in
+`src/assets/runtime-config.json` at it; `http://localhost:5084/api/v1` is the
+usual local address.
 
 ```bash
-# Development build
-npm run build
-
-# Production build
-npm run build -- --configuration production
+npm run build             # production build into dist/dahab-admin
+npm run test:ci           # unit tests, headless Chrome
 ```
 
-### Testing
-
-```bash
-# Run unit tests
-npm test
-
-# Run tests with coverage
-npm test -- --code-coverage
-```
-
-## 📁 Project Structure
+## Layout
 
 ```
-real-estate-platform/
-├── src/
-│   ├── app/
-│   │   ├── core/              # Singleton services, guards, interceptors
-│   │   ├── features/          # Feature modules
-│   │   │   ├── dashboard/
-│   │   │   ├── properties/
-│   │   │   ├── tenants/
-│   │   │   ├── financials/
-│   │   │   ├── work-orders/
-│   │   │   └── reports/
-│   │   ├── shared/            # Shared components, directives, pipes
-│   │   ├── models/            # TypeScript interfaces
-│   │   ├── services/          # Application services
-│   │   ├── guards/            # Route guards
-│   │   └── interceptors/      # HTTP interceptors
-│   ├── environments/          # Environment configurations
-│   └── styles.css             # Global styles
-├── docs/                      # Documentation
-│   ├── specs/                 # Requirements, design, tasks
-│   ├── screenshots/           # Application screenshots
-│   └── CONFIGURATION.md       # Configuration guide
-└── README.md
+src/app/
+  core/        config, API client and wire types, Supabase auth, error messages
+  shared/      shell (header, sidebar, footer), page header, data table
+  features/    one folder per screen
+  guards/      the sign-in guard
+  interceptors/auth token and API error handling
 ```
 
-## 📚 Documentation
-
-- [Requirements](docs/specs/requirements.md) - Detailed functional requirements
-- [Design](docs/specs/design.md) - Technical design and architecture
-- [Tasks](docs/specs/tasks.md) - Implementation plan and task breakdown
-- [Configuration](docs/CONFIGURATION.md) - Project configuration details
-
-## 🖼️ Screenshots
-
-See the [screenshots folder](docs/screenshots/) for application previews.
-
-## 🎯 Performance Targets
-
-- Dashboard load time: < 1.5 seconds
-- Lighthouse Performance score: 95+
-- Bundle size reduction: 48%
-- Filter response time: < 300ms
-
-## 🔐 Security
-
-- JWT-based authentication
-- Role-based access control (Admin, Manager, Viewer)
-- HTTP interceptors for token management
-- Secure WebSocket connections (WSS)
-
-## 🌍 Browser Support
-
-- Chrome 120+
-- Firefox 121+
-- Safari 17+
-- Edge 120+
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 👥 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📧 Contact
-
-For questions or support, please contact [Mostafa SAID](https://github.com/Mostafa-SAID7)
-
----
-
-Built with ❤️ using Angular 18
+`docs/` in the repository root covers the API contract (`docs/dashboard-spec.md`)
+and the rest of the platform.

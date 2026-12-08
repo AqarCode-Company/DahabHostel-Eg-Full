@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "real-estate-platform": {
+    "dahab-admin": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:class": {
@@ -42,7 +42,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/real-estate-platform",
+            "outputPath": "dist/dahab-admin",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -54,25 +54,29 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets"
               }
             ],
             "styles": [
+              "node_modules/primeicons/primeicons.css",
               "src/styles.css"
             ],
             "scripts": [],
             "stylePreprocessorOptions": {
-              "includePaths": ["src"]
-            },
-            "allowedCommonJsDependencies": [
-              "leaflet"
-            ]
+              "includePaths": [
+                "src"
+              ]
+            }
           },
           "serve": {
             "builder": "@angular-devkit/build-angular:dev-server",
             "options": {
               "browserTarget": "real-estate-platform:build:development"
             }
-          }
+          },
           "configurations": {
             "production": {
               "budgets": [
@@ -120,10 +124,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "real-estate-platform:build:production"
+              "buildTarget": "dahab-admin:build:production"
             },
             "development": {
-              "buildTarget": "real-estate-platform:build:development"
+              "buildTarget": "dahab-admin:build:development"
             }
           },
           "defaultConfiguration": "development"
