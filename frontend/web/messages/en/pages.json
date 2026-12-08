@@ -146,6 +146,7 @@
     "details": "Tour Details",
     "itinerary": "Itinerary",
     "inclusions": "INCLUSIONS:",
+"extras": "Extras",
     "exclusions": "EXCLUSIONS:",
     "tripNotes": "TRIP NOTES:",
     "requestPrice": "Request tour price",
@@ -228,7 +229,8 @@
   },
   "blog": {
     "title": "Our News Blog — Dahab Hostel",
-    "subtitle": "Stories, travel tips and updates from Dahab Hostel Cairo."
+    "subtitle": "Stories, travel tips and updates from Dahab Hostel Cairo.",
+"backToBlog": "Back to all posts"
   },
   "prices": {
     "title": "Room Rates — Dahab Hostel Cairo",

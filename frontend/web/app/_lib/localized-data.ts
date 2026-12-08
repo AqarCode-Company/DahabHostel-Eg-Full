@@ -1,19 +1,21 @@
-import { tours, rooms, entranceFees, feeNotes, blogPosts, type Tour, type Room, type FeeGroup } from "@/app/_data";
+import { tours, rooms, entranceFees, feeNotes, type Tour, type Room, type FeeGroup } from "@/app/_data";
 
 type Locale = "en" | "ar" | "es" | "fr";
 
-const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
+/**
+ * The translated overlays carry the tour copy as a single `description`; the live
+ * shape keeps it as `intro[]`. Without this the intro would fall back to English
+ * on translated pages.
+ */
+function withTranslatedIntro(tour: Tour, translation: Partial<Tour>): Tour {
+  if (translation.description && !translation.intro) {
+    return { ...tour, intro: [translation.description] };
+  }
+  return tour;
+}
+
+const TOUR_TRANSLATIONS: Record<string, Partial<Record<Locale, Partial<Tour>>>> = {
   "giza-pyramids": {
-    en: {
-      title: "Giza Pyramids & Sphinx",
-      cardTitle: "Giza Pyramids & Sphinx; Day trip (Very Popular)",
-      duration: "Day trip",
-      description: "The Giza Necropolis stands on the Giza Plateau, on the outskirts of Cairo, Egypt. The complex includes the three Great Pyramids and the massive Great Sphinx, 25 km southwest of Cairo city center. The Great Pyramid is the only remaining monument of the Seven Wonders of the Ancient World.",
-      highlights: ["Giza Pyramids and Sphinx area", "Sakkara (The Step Pyramid) area", "Memphis Museum", "Dahshour (The Red Pyramid)"],
-      inclusions: ["Full day trip transportation with a private car and English speaking driver", "Entrance fees to touristic sites (optional add-on)"],
-      exclusions: ["Tourist guides are optional for an extra charge (English, French, Spanish and German available)", "Personal expenses and extras not mentioned"],
-      notes: ["This tour starts early in the morning and ends in the afternoon.", "All sights open at 8:00 AM and close at 4:00 PM; times are flexible upon request."],
-    },
     ar: {
       title: "أهرامات الجيزة وأبو الهول",
       cardTitle: "أهرامات الجيزة، سقارة ودهشور (الأكثر طلباً)",
@@ -46,16 +48,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "giza-grand-egyptian-museum": {
-    en: {
-      title: "Giza Pyramids & Grand Egyptian Museum",
-      cardTitle: "Giza Pyramids & Grand Egyptian Museum (GEM)",
-      duration: "Day trip",
-      description: "Explore the ancient wonders of the Giza Plateau alongside the magnificent new Grand Egyptian Museum (GEM), housing the complete treasures of King Tutankhamun and thousands of masterworks.",
-      highlights: ["Giza Plateau & Great Pyramids", "Grand Egyptian Museum grand halls & galleries", "Panoramic desert viewpoints"],
-      inclusions: ["Private A/C transport", "Hotel pick-up & drop-off"],
-      exclusions: ["GEM online admission tickets", "Optional guide"],
-      notes: ["GEM tickets must be booked online in advance for allocated time slots."],
-    },
     ar: {
       title: "أهرامات الجيزة والمتحف المصري الكبير",
       cardTitle: "أهرامات الجيزة والمتحف المصري الكبير (GEM)",
@@ -88,16 +80,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "islamic-coptic-cairo": {
-    en: {
-      title: "Islamic & Coptic Cairo",
-      cardTitle: "Islamic & Coptic Cairo, Citadel & Khan El Khalili",
-      duration: "Day trip",
-      description: "Discover the multi-layered history of Cairo through its oldest churches, historic mosques, medieval fortress Citadel, and the legendary Khan El-Khalili bazaar.",
-      highlights: ["Hanging Church & Coptic Cairo", "Citadel of Saladin & Mohamed Ali Mosque", "Khan El-Khalili historic souk", "Al-Azhar & Moez Street"],
-      inclusions: ["Full day private car with driver", "Pick-up and return to hostel"],
-      exclusions: ["Monument admission tickets", "Food and personal purchases"],
-      notes: ["Modest dress is required for visiting active mosques and churches."],
-    },
     ar: {
       title: "القاهرة الإسلامية والقبطية",
       cardTitle: "القاهرة الإسلامية والقبطية، القلعة وخان الخليلي",
@@ -130,16 +112,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "alexandria": {
-    en: {
-      title: "Alexandria Day Trip",
-      cardTitle: "Alexandria, Pearl of the Mediterranean",
-      duration: "Day trip",
-      description: "Travel to the Mediterranean coast and explore the legacy of Alexander the Great: the Roman Catacombs of Kom El Shoqafa, Citadel of Qaitbay on the site of the ancient Pharos Lighthouse, and the modern Bibliotheca Alexandrina.",
-      highlights: ["Catacombs of Kom El Shoqafa", "Pompey's Pillar", "Citadel of Qaitbay", "Bibliotheca Alexandrina & Corniche"],
-      inclusions: ["Return private transportation from Cairo with English speaking driver", "Pick-up and drop-off at Dahab Hostel"],
-      exclusions: ["Sightseeing entry tickets", "Seafood lunch at the Mediterranean coast"],
-      notes: ["Early morning departure at 7:00 AM; approximately 2.5 hours drive each way."],
-    },
     ar: {
       title: "رحلة الإسكندرية عروس المتوسط",
       cardTitle: "الإسكندرية، عروس البحر الأبيض المتوسط",
@@ -172,16 +144,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "aswan-luxor-abu-simbel": {
-    en: {
-      title: "Aswan, Luxor & Abu Simbel",
-      cardTitle: "Aswan, Luxor & Abu Simbel 4-Day Expedition",
-      duration: "4 Days / 3 Nights",
-      description: "The ultimate journey through Upper Egypt: the breathtaking rock temples of Abu Simbel, Philae Temple, Valley of the Kings, Karnak, and Luxor Temple with sleeper train or flight options.",
-      highlights: ["Abu Simbel Sun Temples", "Philae Temple & High Dam in Aswan", "Valley of the Kings & Hatshepsut Temple in Luxor", "Karnak & Luxor Temples"],
-      inclusions: ["All transfers in Upper Egypt with private vehicle", "Local transfers and tour coordination"],
-      exclusions: ["Train/flight tickets from Cairo to Aswan and Luxor to Cairo", "Monument entrance fees"],
-      notes: ["Hostel team assists with booking sleeper train or domestic flights."],
-    },
     ar: {
       title: "أسوان، الأقصر وأبو سمبل",
       cardTitle: "رحلة أسوان، الأقصر وأبو سمبل (4 أيام / 3 ليالٍ)",
@@ -214,16 +176,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "aswan-luxor-hostels-budget-trip": {
-    en: {
-      title: "Aswan & Luxor Budget Trip with Felucca",
-      cardTitle: "Aswan, Luxor Hostels & Felucca Budget Adventure",
-      duration: "3 Days / 2 Nights",
-      description: "Experience the Nile the authentic backpacker way: overnight hostel stays in Aswan and Luxor, traditional Nile felucca sailing, and guided temple excursions tailored for budget travelers.",
-      highlights: ["Traditional Nile felucca sailing", "Budget hostel accommodation in Aswan & Luxor", "Full temple sightseeing program"],
-      inclusions: ["Hostel accommodation", "Felucca sailing tour", "Local transfers"],
-      exclusions: ["Train tickets from Cairo", "Monuments tickets"],
-      notes: ["Best choice for solo travelers and students seeking adventure on a budget."],
-    },
     ar: {
       title: "رحلة أسوان والأقصر الاقتصادية مع الفلوكة",
       cardTitle: "مغامرة أسوان والأقصر الاقتصادية مع الفلوكة النيلية",
@@ -256,16 +208,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "bahareya-oasis-white-desert": {
-    en: {
-      title: "White Desert & Bahariya Oasis Safari",
-      cardTitle: "Bahariya Oasis, White Desert & Black Desert 4x4 Safari",
-      duration: "2 Days / 1 Night",
-      description: "An unforgettable camping experience under a million stars in the surreal White Desert, featuring giant chalk rock sculptures, volcanic Black Desert cones, hot springs, and Bedouin dinner.",
-      highlights: ["Chalk formations of the White Desert", "Volcanic mountains of the Black Desert", "Crystal Mountain & Agabat Valley", "Bedouin campfire BBQ & stargazing"],
-      inclusions: ["4x4 safari jeep with experienced Bedouin driver", "Full board meals in the desert", "Camping gear (tents, mattresses, blankets)", "Round-trip transport from Cairo"],
-      exclusions: ["National Park entrance fee", "Personal snacks & tipping"],
-      notes: ["Warm clothing recommended for winter nights in the desert."],
-    },
     ar: {
       title: "سفاري الصحراء البيضاء والواحات البحرية",
       cardTitle: "واحة البحرية، الصحراء البيضاء والسوداء بسيارات 4x4",
@@ -298,16 +240,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "dahab-red-sea": {
-    en: {
-      title: "Dahab & Red Sea Coast",
-      cardTitle: "Dahab (Red Sea) Snorkeling, Diving & Sinai Chill",
-      duration: "3 Days / 2 Nights",
-      description: "Escape to Dahab on the Gulf of Aqaba: world-class snorkeling at the Blue Hole, windsurfing, seaside restaurants, Mount Sinai sunrise hike, and Saint Catherine's Monastery.",
-      highlights: ["The legendary Blue Hole & Canyon", "Mount Sinai sunrise hike (optional)", "Saint Catherine's Monastery", "Bohemian beachfront cafés"],
-      inclusions: ["Bus tickets from Cairo to Dahab & return", "Accommodation in seaside Dahab camp/hotel", "Blue Hole snorkeling transfer"],
-      exclusions: ["Diving equipment rental", "Meals and personal items"],
-      notes: ["Dahab is the namesake sister destination of our hostel."],
-    },
     ar: {
       title: "دهب وساحل البحر الأحمر",
       cardTitle: "دهب (البحر الأحمر) سنوركلينج، غوص وأجواء سيناء الساحرة",
@@ -340,16 +272,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "siwa-oasis": {
-    en: {
-      title: "Siwa Oasis Expedition",
-      cardTitle: "Siwa Oasis, Salt Lakes & Great Sand Sea 4x4",
-      duration: "3 Days / 2 Nights",
-      description: "Journey deep into the Western Desert near the Libyan border to explore Siwa Oasis: mineral salt lakes where you float effortlessly, the Oracle Temple of Alexander the Great, Cleopatra's Bath, Shali fortress, and massive sand dunes.",
-      highlights: ["Floating in the turquoise Salt Lakes", "Oracle Temple of Amun & Alexander the Great", "Sunset safari in the Great Sand Sea with sandboarding", "Shali medieval mud-brick fortress"],
-      inclusions: ["Round-trip transport from Cairo", "Siwa eco-lodge accommodation", "4x4 Great Sand Sea safari with sandboarding"],
-      exclusions: ["Admission tickets to historic sites", "Personal shopping (Siwan olive oil, dates & crafts)"],
-      notes: ["One of Egypt's most untouched and peaceful paradises."],
-    },
     ar: {
       title: "رحلة واحة سيوة الأسطورية",
       cardTitle: "واحة سيوة، بحيرات الملح وبحر الرمال الأعظم",
@@ -382,16 +304,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "aswan-luxor-nile-cruise": {
-    en: {
-      title: "Aswan & Luxor Nile Cruise",
-      cardTitle: "5-Star Nile Cruise between Aswan and Luxor",
-      duration: "4 Days / 3 Nights",
-      description: "Sail the timeless Nile aboard a 5-star cruise ship: explore Kom Ombo and Edfu temples along the river, combined with complete guided tours in both Aswan and Luxor with all meals included.",
-      highlights: ["Kom Ombo Temple on the riverbank", "Edfu Temple of Horus by horse carriage", "Full Aswan & Luxor monument tours", "Full-board cruise ship accommodation"],
-      inclusions: ["Cabin accommodation on 5-star Nile cruise ship", "All meals on board (breakfast, lunch, dinner)", "Sightseeing tours during cruise navigation"],
-      exclusions: ["Domestic flights or trains from/to Cairo", "Monument entry tickets"],
-      notes: ["Available starting from either Aswan or Luxor."],
-    },
     ar: {
       title: "كروز النيل بين أسوان والأقصر",
       cardTitle: "كروز نايل 5 نجوم بين أسوان والأقصر مع الإقامة الشاملة",
@@ -424,16 +336,6 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
     },
   },
   "aswan-luxor-hotels": {
-    en: {
-      title: "Aswan, Luxor & Abu Simbel Hotels Package",
-      cardTitle: "Aswan, Luxor & Abu Simbel with 3/4-Star Hotels",
-      duration: "4 Days / 3 Nights",
-      description: "A comfortable hotel-based Upper Egypt tour for travelers who want private hotel rooms in Aswan and Luxor, complete sightseeing, and the Abu Simbel excursion.",
-      highlights: ["Abu Simbel excursion", "Private hotel stays in Aswan & Luxor", "Full sightseeing program with private driver"],
-      inclusions: ["Hotel accommodation with breakfast", "All ground transportation in Upper Egypt", "Abu Simbel excursion"],
-      exclusions: ["Tickets from Cairo", "Monuments entrance fees"],
-      notes: ["Tailored for families and couples desiring extra comfort."],
-    },
     ar: {
       title: "باقة فنادق أسوان، الأقصر وأبو سمبل",
       cardTitle: "أسوان، الأقصر وأبو سمبل مع الإقامة بفنادق 3 أو 4 نجوم",
@@ -467,79 +369,50 @@ const TOUR_TRANSLATIONS: Record<string, Record<Locale, Partial<Tour>>> = {
   },
 };
 
-const ROOM_TRANSLATIONS: Record<string, Record<Locale, { name: string; description: string; price: string }>> = {
+const ROOM_TRANSLATIONS: Record<string, Partial<Record<Locale, { name: string; description: string; price: string }>>> = {
   "Bed in a Mixed 6 beds Dorm room": {
-    en: { name: "Bed in a Mixed 6-bed Dorm", description: "Deluxe mixed dorm with private ensuite bathroom and A/C", price: "600 EGP" },
     ar: { name: "سرير في غرفة نوم مشتركة (6 أسرّة مختلطة)", description: "غرفة نوم مشتركة ديلوكس مع حمام خاص وتكييف هواء", price: "600 ج.م" },
     es: { name: "Cama en Dormitorio Mixto de 6 camas", description: "Dormitorio mixto deluxe con baño privado y aire acondicionado", price: "600 EGP" },
     fr: { name: "Lit en Dortoir Mixte de 6 lits", description: "Dortoir mixte confort avec salle de bain privée et climatisation", price: "600 EGP" },
   },
   "Deluxe Single; Ensuite": {
-    en: { name: "Deluxe Single (Ensuite Bathroom)", description: "Private room with private ensuite bathroom and cooling fan", price: "1200 EGP" },
     ar: { name: "غرفة مفردة ديلوكس (بحمام خاص)", description: "غرفة خاصة لشخص واحد مع حمام خاص ومروحة", price: "1200 ج.م" },
     es: { name: "Individual Deluxe con Baño Privado", description: "Habitación individual con baño privado dentro y ventilador", price: "1200 EGP" },
     fr: { name: "Chambre Simple Deluxe (Bain Privé)", description: "Chambre individuelle avec salle de bain privée et ventilateur", price: "1200 EGP" },
   },
   "Single; Shared bathroom": {
-    en: { name: "Single Room (Shared Bathroom)", description: "Standard private room with cooling fan and clean shared bathroom", price: "900 EGP" },
     ar: { name: "غرفة مفردة (حمام مشترك)", description: "غرفة خاصة مريحة لشخص واحد مع مروحة وحمام مشترك نظيف", price: "900 ج.م" },
     es: { name: "Individual Estándar (Baño Compartido)", description: "Habitación individual con ventilador y baño compartido limpio", price: "900 EGP" },
     fr: { name: "Chambre Simple (Bain Partagé)", description: "Chambre privée pour 1 personne avec ventilateur et salle de bain partagée", price: "900 EGP" },
   },
   "Deluxe Double; Ensuite": {
-    en: { name: "Deluxe Double (Ensuite Bathroom)", description: "Spacious private room with private ensuite bathroom and A/C", price: "1800 EGP" },
     ar: { name: "غرفة مزدوجة ديلوكس (بحمام خاص)", description: "غرفة واسعة لشخصين مع سرير مزدوج أو سريرين، حمام خاص وتكييف", price: "1800 ج.م" },
     es: { name: "Doble Deluxe con Baño Privado", description: "Habitación amplia para 2 personas con baño privado y aire acondicionado", price: "1800 EGP" },
     fr: { name: "Chambre Double Deluxe (Bain Privé)", description: "Chambre spacieuse pour 2 personnes avec salle de bain privée et climatisation", price: "1800 EGP" },
   },
   "Double; Shared bathroom": {
-    en: { name: "Double Room (Shared Bathroom)", description: "Standard private room with 2 single beds, cooling fan and shared bathroom", price: "1300 EGP" },
     ar: { name: "غرفة مزدوجة (حمام مشترك)", description: "غرفة خاصة لشخصين مع سريرين مفردين، مروحة وحمام مشترك نظيف", price: "1300 ج.م" },
     es: { name: "Doble Estándar (Baño Compartido)", description: "Habitación para 2 personas con 2 camas, ventilador y baño compartido", price: "1300 EGP" },
     fr: { name: "Chambre Double (Bain Partagé)", description: "Chambre standard pour 2 personnes avec 2 lits simples, ventilateur et bain partagé", price: "1300 EGP" },
   },
   "Deluxe 3-Bed; Ensuite": {
-    en: { name: "Deluxe Triple (Ensuite Bathroom)", description: "Comfortable room for 3 guests with private ensuite bathroom and A/C", price: "2400 EGP" },
     ar: { name: "غرفة ثلاثية ديلوكس (بحمام خاص)", description: "غرفة تتسع لـ 3 أشخاص مع 3 أسرّة، حمام خاص وتكييف هواء", price: "2400 ج.م" },
     es: { name: "Triple Deluxe con Baño Privado", description: "Habitación para 3 personas con 3 camas, baño privado y aire acondicionado", price: "2400 EGP" },
     fr: { name: "Chambre Triple Deluxe (Bain Privé)", description: "Chambre pour 3 personnes avec 3 lits simples, salle de bain privée et climatisation", price: "2400 EGP" },
   },
   "3-Bed; Shared bathroom": {
-    en: { name: "Triple Room (Shared Bathroom)", description: "Budget-friendly private room with 3 single beds and cooling fan", price: "1800 EGP" },
     ar: { name: "غرفة ثلاثية (حمام مشترك)", description: "غرفة اقتصادية تتسع لـ 3 أشخاص مع 3 أسرّة ومروحة وحمام مشترك نظيف", price: "1800 ج.م" },
     es: { name: "Triple Estándar (Baño Compartido)", description: "Habitación económica para 3 personas con ventilador y baño compartido", price: "1800 EGP" },
     fr: { name: "Chambre Triple (Bain Partagé)", description: "Chambre économique pour 3 personnes avec 3 lits simples et salle de bain partagée", price: "1800 EGP" },
   },
   "Female Dorm Room": {
-    en: { name: "Female-Only Dorm Bed", description: "Safe and comfortable female-only dorm room with private bathroom and A/C", price: "600 EGP" },
     ar: { name: "سرير في غرفة نوم مشتركة للإناث فقط", description: "غرفة نوم آمنة ومريحة مخصصة للإناث فقط مع حمام خاص وتكييف", price: "600 ج.م" },
     es: { name: "Cama en Dormitorio Femenino", description: "Dormitorio exclusivo para mujeres con baño privado y aire acondicionado", price: "600 EGP" },
     fr: { name: "Lit en Dortoir Féminin", description: "Dortoir réservé aux femmes, calme et sécurisé avec salle de bain privée et climatisation", price: "600 EGP" },
   },
 };
 
-const BLOG_TITLES: Record<string, Record<Locale, string>> = {
-  "Travelling to Egypt: Is it Safe?": {
-    en: "Travelling to Egypt: Is it Safe?",
-    ar: "السفر إلى مصر: هل هي وجهة آمنة للمسافرين؟",
-    es: "Viajar a Egipto: ¿Es seguro?",
-    fr: "Voyager en Égypte : Est-ce une destination sûre ?",
-  },
-  "Discover the Giza Pyramids": {
-    en: "Discover the Giza Pyramids",
-    ar: "دليل استكشاف أهرامات الجيزة وأبو الهول",
-    es: "Descubre las Pirámides de Giza",
-    fr: "Découvrir les Pyramides de Gizeh",
-  },
-  "Budget Travel Tips for Cairo": {
-    en: "Budget Travel Tips for Cairo",
-    ar: "أهم نصائح السفر الاقتصادي في القاهرة",
-    es: "Consejos para viajar barato por El Cairo",
-    fr: "Conseils pour voyager au Caire avec un petit budget",
-  },
-};
-
-const FEE_GROUP_TRANSLATIONS: Record<string, Record<Locale, string>> = {
+const FEE_GROUP_TRANSLATIONS: Record<string, Partial<Record<Locale, string>>> = {
   "Discover Giza with Us": {
     en: "Discover Giza with Us",
     ar: "اكتشف أهرامات الجيزة ومتاحفها معنا",
@@ -584,7 +457,7 @@ const FEE_GROUP_TRANSLATIONS: Record<string, Record<Locale, string>> = {
   },
 };
 
-const FEE_AREA_TRANSLATIONS: Record<string, Record<Locale, string>> = {
+const FEE_AREA_TRANSLATIONS: Record<string, Partial<Record<Locale, string>>> = {
   "Cairo Attractions": {
     en: "Cairo Attractions",
     ar: "معالم القاهرة",
@@ -635,7 +508,7 @@ const FEE_AREA_TRANSLATIONS: Record<string, Record<Locale, string>> = {
   },
 };
 
-const FEE_NOTES_TRANSLATIONS: Record<Locale, string[]> = {
+const FEE_NOTES_TRANSLATIONS: Partial<Record<Locale, string[]>> = {
   en: [
     "Entrance fees listed above are excluded and must be paid by card only at official site ticket offices.",
     "However, if you book a tour with us, cash payment options are available upon request.",
@@ -671,10 +544,7 @@ export function getLocalizedTours(locale: string): Tour[] {
   return tours.map((tour) => {
     const translation = TOUR_TRANSLATIONS[tour.slug]?.[loc];
     if (!translation) return tour;
-    return {
-      ...tour,
-      ...translation,
-    };
+    return withTranslatedIntro({ ...tour, ...translation }, translation);
   });
 }
 
@@ -687,10 +557,7 @@ export function getLocalizedTour(slug: string, locale: string): Tour | undefined
   if (!base) return undefined;
   const translation = TOUR_TRANSLATIONS[slug]?.[loc];
   if (!translation) return base;
-  return {
-    ...base,
-    ...translation,
-  };
+  return withTranslatedIntro({ ...base, ...translation }, translation);
 }
 
 /**
@@ -733,16 +600,6 @@ export function getLocalizedEntranceFees(locale: string): FeeGroup[] {
  */
 export function getLocalizedFeeNotes(locale: string): string[] {
   const loc = validLocale(locale);
-  return FEE_NOTES_TRANSLATIONS[loc] || FEE_NOTES_TRANSLATIONS.en;
+  return FEE_NOTES_TRANSLATIONS[loc] || feeNotes;
 }
 
-/**
- * Returns blog posts localized.
- */
-export function getLocalizedBlogPosts(locale: string) {
-  const loc = validLocale(locale);
-  return blogPosts.map((post) => ({
-    ...post,
-    title: BLOG_TITLES[post.title]?.[loc] || post.title,
-  }));
-}

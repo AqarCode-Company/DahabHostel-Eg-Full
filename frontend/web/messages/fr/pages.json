@@ -146,6 +146,7 @@
     "details": "Détails du circuit",
     "itinerary": "Itinéraire",
     "inclusions": "INCLUS :",
+"extras": "Suppléments",
     "exclusions": "NON INCLUS :",
     "tripNotes": "NOTES IMPORTANTES :",
     "requestPrice": "Demander le tarif du circuit",
@@ -228,7 +229,8 @@
   },
   "blog": {
     "title": "Blog Actualités — Dahab Hostel",
-    "subtitle": "Récits, conseils de voyage et nouvelles fraîches du Dahab Hostel au Caire."
+    "subtitle": "Récits, conseils de voyage et nouvelles fraîches du Dahab Hostel au Caire.",
+"backToBlog": "Retour aux articles"
   },
   "prices": {
     "title": "Tarifs des chambres — Dahab Hostel Le Caire",

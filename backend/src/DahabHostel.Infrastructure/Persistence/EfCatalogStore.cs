@@ -21,6 +21,7 @@ public sealed class EfCatalogStore(DahabHostelDbContext db) : ICatalogStore
         db.Tours.AsNoTracking()
             .Include(tour => tour.Itinerary.OrderBy(item => item.SortOrder))
             .Include(tour => tour.Gallery.OrderBy(image => image.SortOrder))
+            .Include(tour => tour.Variants.OrderBy(variant => variant.SortOrder))
             .FirstOrDefaultAsync(tour => tour.Slug == slug && tour.IsActive == true, ct);
 
     public async Task<IReadOnlyList<Room>> ListRoomsAsync(bool activeOnly, CancellationToken ct)
