@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { cookies } from "@/app/_lib/storage";
 import { Cookie, X } from "lucide-react";
@@ -20,14 +19,9 @@ export function CookieConsent() {
   };
 
   return (
-    <AnimatePresence>
+    <>
       {show && (
-        <motion.div
-          initial={{ y: 40, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 40, opacity: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-3xl sm:bottom-6"
+        <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-3xl sm:bottom-6 animate-slide-up"
         >
           <div className="relative rounded-3xl border border-line bg-surface/95 p-5 shadow-lift backdrop-blur-xl sm:p-6">
             <button onClick={() => choose("declined")} aria-label={t("close")} className="absolute right-4 top-4 text-ink-subtle transition-colors hover:text-ink">
@@ -45,8 +39,8 @@ export function CookieConsent() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }
