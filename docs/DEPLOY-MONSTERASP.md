@@ -2,7 +2,48 @@
 
 The API is a plain ASP.NET Core app on `net10.0`. MonsterASP runs Windows/IIS and
 lists .NET 10 LTS as a supported runtime on both Free and Premium plans, so the
-project needs no retargeting. Everything below is the order to do it in.
+project needs no retargeting.
+
+## How it deploys now
+
+`.github/workflows/deploy-api.yml` does it, on every push to `main` that touches
+`backend/`, and on demand from the Actions tab. It builds and tests the solution
+on a Windows runner, publishes, writes the runtime variables into the generated
+`web.config`, and syncs the output to the site with `msdeploy`. The site is
+`http://api-dahabhostel.runasp.net`, website `site115524`.
+
+Six repository secrets drive it. Five are the host login from the panel's Deploy
+page; the sixth is the database:
+
+| Secret | What it holds |
+| --- | --- |
+| `MONSTERASP_WEBSITE_NAME` | `site115524` |
+| `MONSTERASP_SERVER` | `https://site115524.siteasp.net:8172` |
+| `MONSTERASP_USERNAME` | `site115524` |
+| `MONSTERASP_PASSWORD` | the Web Deploy password from the Deploy page |
+| `API_POSTGRES` | the Supabase session-pooler URI, port 5432, `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres` |
+
+`DATABASE_URL` is the older name for the same value and is used only when
+`API_POSTGRES` is absent. Check that it really holds a connection string: a
+project URL there is the mistake that leaves the deployed API answering `503` on
+`/health/ready`.
+
+The workflow fails on purpose, before deploying, if the Postgres secret is not a
+connection string. A deploy that would ship an API that cannot reach its database
+is not a deploy worth finishing.
+
+The variables it writes into `web.config` are `ASPNETCORE_ENVIRONMENT`,
+`ConnectionStrings__Postgres`, `Supabase__Url`, the three `Cors__AllowedOrigins`
+entries and `Swagger__Enabled`. They are environment variables to the app, and
+their values come from secrets, so nothing is committed. The tradeoff: the
+connection string then sits in `wwwroot/web.config`, readable by anyone with file
+access to the site. That is the same trust boundary as a panel variable. If you
+would rather keep it only in the panel, set the same names under Scripting →
+Environment variables and delete the `environmentVariables` block from the
+workflow.
+
+The rest of this page is the manual route, which is what you need when the
+workflow is not the thing deploying, or when you are setting up a new site.
 
 ## What the host gives you
 
@@ -20,7 +61,9 @@ The 256 MB RAM on Free is the number that shapes the configuration: keep the
 Postgres pool small (see the connection string below) and do not run the app
 self-contained with a second runtime copy in memory.
 
-## 1. Publish
+## Manual route
+
+### 1. Publish
 
 ```bash
 cd backend
@@ -32,7 +75,7 @@ that points IIS at `DahabHostel.Api.dll` with `hostingModel="inprocess"`. Publis
 framework-dependent: the host already has the .NET 10 runtime, and a
 self-contained build only adds ~70 MB to the upload.
 
-## 2. Upload
+### 2. Upload
 
 Panel → your website → **File manager** → `wwwroot` → upload a ZIP of the
 *contents* of `publish/` (not the folder itself) → **Extract here**.
@@ -41,7 +84,7 @@ Web Deploy and FTP/SFTP work too and are faster for a repeat deploy. If you want
 a clean stop instead of a file-by-file overwrite, drop an `app_offline.htm` in
 `wwwroot`, replace the files, then delete it.
 
-## 3. Environment variables
+### 3. Environment variables
 
 Panel → website → **Scripting** → **Environment variables**. `__` is the nesting
 separator, so `ConnectionStrings__Postgres` sets `ConnectionStrings:Postgres`.
@@ -87,13 +130,13 @@ On MonsterASP set these under Scripting -> Environment variables, then restart t
 See docs/DEPLOY-MONSTERASP.md.
 ```
 
-## 4. Restart
+### 4. Restart
 
 Panel → **Restart** (or Stop then Start). Environment variables only take effect
 after a restart. On the Free plan the app unloads when idle, so the first request
 after a quiet spell takes a few seconds.
 
-## 5. Verify
+### 5. Verify
 
 Run these in order against the site's own URL:
 
@@ -108,6 +151,11 @@ Run these in order against the site's own URL:
 
 Point the panel's health check at `/health`, not `/health/ready`: liveness should
 not flap because Postgres blinked.
+
+Over http only, a browser on an https page cannot call this API: the request is
+blocked as mixed content before it leaves the page. Until HTTPS is switched on
+for the site (support request on the Free plan), the Next site and the dashboard
+have to reach the API from their server side.
 
 Swagger and the OpenAPI document are public in production on purpose. The API is
 a public catalogue and the dashboard calls the same routes, so a hidden document
