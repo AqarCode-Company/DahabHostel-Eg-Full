@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("metadataDescription"),
     keywords: site.keywords.split(", "),
     locale,
+    path: "/",
   });
 }
 

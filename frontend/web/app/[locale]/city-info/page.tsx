@@ -6,7 +6,7 @@ import { images } from "@/app/_data";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pages.cityInfo" });
-  return generateSEO({ title: t("title"), description: t("subtitle"), locale });
+  return generateSEO({ title: t("title"), description: t("subtitle"), locale, path: "/city-info" });
 }
 
 export default async function CityInfo({ params }: { params: Promise<{ locale: string }> }) {

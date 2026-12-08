@@ -6,7 +6,7 @@ import { site, images } from "@/app/_data";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pages.review" });
-  return generateSEO({ title: t("title"), description: t("subtitle"), locale });
+  return generateSEO({ title: t("title"), description: t("subtitle"), locale, path: "/write-a-review" });
 }
 
 export default async function WriteAReview({ params }: { params: Promise<{ locale: string }> }) {

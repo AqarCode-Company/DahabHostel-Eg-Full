@@ -7,7 +7,7 @@ import { images } from "@/app/_data";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pages.toursPrices" });
-  return generateSEO({ title: t("title"), description: t("subtitle"), locale });
+  return generateSEO({ title: t("title"), description: t("subtitle"), locale, path: "/tours-prices" });
 }
 
 export default async function ToursPrices({ params }: { params: Promise<{ locale: string }> }) {
