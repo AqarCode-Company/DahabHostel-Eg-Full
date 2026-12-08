@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           # Version comes from package.json#packageManager (single source of truth).
           package_json_file: frontend/web/package.json
