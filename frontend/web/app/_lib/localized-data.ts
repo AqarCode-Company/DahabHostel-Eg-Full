@@ -1,4 +1,4 @@
-import { tours, rooms, entranceFees, feeNotes, blogPosts, type Tour, type Room, type FeeGroup } from "@/app/_data";
+import { tours, rooms, entranceFees, feeNotes, type Tour, type Room, type FeeGroup } from "@/app/_data";
 
 type Locale = "en" | "ar" | "es" | "fr";
 
@@ -412,27 +412,6 @@ const ROOM_TRANSLATIONS: Record<string, Partial<Record<Locale, { name: string; d
   },
 };
 
-const BLOG_TITLES: Record<string, Record<Locale, string>> = {
-  "Travelling to Egypt: Is it Safe?": {
-    en: "Travelling to Egypt: Is it Safe?",
-    ar: "السفر إلى مصر: هل هي وجهة آمنة للمسافرين؟",
-    es: "Viajar a Egipto: ¿Es seguro?",
-    fr: "Voyager en Égypte : Est-ce une destination sûre ?",
-  },
-  "Discover the Giza Pyramids": {
-    en: "Discover the Giza Pyramids",
-    ar: "دليل استكشاف أهرامات الجيزة وأبو الهول",
-    es: "Descubre las Pirámides de Giza",
-    fr: "Découvrir les Pyramides de Gizeh",
-  },
-  "Budget Travel Tips for Cairo": {
-    en: "Budget Travel Tips for Cairo",
-    ar: "أهم نصائح السفر الاقتصادي في القاهرة",
-    es: "Consejos para viajar barato por El Cairo",
-    fr: "Conseils pour voyager au Caire avec un petit budget",
-  },
-};
-
 const FEE_GROUP_TRANSLATIONS: Record<string, Partial<Record<Locale, string>>> = {
   "Discover Giza with Us": {
     en: "Discover Giza with Us",
@@ -624,13 +603,3 @@ export function getLocalizedFeeNotes(locale: string): string[] {
   return FEE_NOTES_TRANSLATIONS[loc] || feeNotes;
 }
 
-/**
- * Returns blog posts localized.
- */
-export function getLocalizedBlogPosts(locale: string) {
-  const loc = validLocale(locale);
-  return blogPosts.map((post) => ({
-    ...post,
-    title: BLOG_TITLES[post.title]?.[loc] || post.title,
-  }));
-}

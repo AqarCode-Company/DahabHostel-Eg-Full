@@ -229,7 +229,8 @@
   },
   "blog": {
     "title": "Our News Blog — Dahab Hostel",
-    "subtitle": "Stories, travel tips and updates from Dahab Hostel Cairo."
+    "subtitle": "Stories, travel tips and updates from Dahab Hostel Cairo.",
+"backToBlog": "Back to all posts"
   },
   "prices": {
     "title": "Room Rates — Dahab Hostel Cairo",

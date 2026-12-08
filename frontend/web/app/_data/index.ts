@@ -10,7 +10,8 @@ export {
 export { entranceFees, feeNotes, type FeeGroup } from "./fees";
 export { about, home } from "./content";
 export { location, cityInfo } from "./content2";
-export { gallery, blogPosts, type Photo } from "./gallery";
+export { gallery, type Photo } from "./gallery";
+export { blogPosts, type BlogPost, type BlogLink } from "./blog-live";
 
 import { liveTours } from "./tours-live";
 import type { Tour } from "./tours-live";

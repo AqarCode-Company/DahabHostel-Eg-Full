@@ -41,8 +41,3 @@ export const gallery: Photo[] = [
   { src: "/images/photos/terrace-19-8450459.webp", caption: "Ali, Receptionist", group: "terrace" },
 ];
 
-export const blogPosts = [
-  { title: "Travelling to Egypt: Is it Safe?", image: "/images/blog--pyramid-1.webp", href: "/blog" },
-  { title: "Discover the Giza Pyramids", image: "/images/blog--pyramid-2.webp", href: "/blog" },
-  { title: "Budget Travel Tips for Cairo", image: "/images/blog--pyramid-3.webp", href: "/blog" },
-];
