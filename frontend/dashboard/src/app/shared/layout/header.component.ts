@@ -10,9 +10,20 @@ import { TooltipComponent } from '../ui/tooltip.component';
   standalone: true,
   imports: [CommonModule, RouterLink, TooltipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The host is the sticky element: an inner <header> could only stick inside
+  // the host's own height, which is why the bar scrolled away with the page.
+  styles: [
+    `
+      :host {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+    `,
+  ],
   template: `
-    <header
-      class="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--canvas)]/95 backdrop-blur-md">
+    <header class="border-b border-[var(--line)] bg-[var(--canvas)]/95 backdrop-blur-md">
       <div class="flex h-16 w-full items-center gap-3 px-4 sm:px-6 xl:px-10">
         <button
           (click)="toggleMobileSidebar()"

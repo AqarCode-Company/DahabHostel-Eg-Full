@@ -22,5 +22,7 @@ public interface IRequestStore
 
     Task<bool> DeleteAsync(RequestKind kind, long id, CancellationToken ct);
 
+    Task<bool> UpdateAsync(RequestKind kind, long id, RequestWriteDto input, CancellationToken ct);
+
     Task<IReadOnlyList<DateTimeOffset>> BookingTimestampsSinceAsync(DateTimeOffset from, CancellationToken ct);
 }

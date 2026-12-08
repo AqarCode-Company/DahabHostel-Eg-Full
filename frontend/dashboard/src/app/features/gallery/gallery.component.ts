@@ -1,20 +1,40 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ApiService } from '../../core/api/api.service';
-import { GalleryImage } from '../../core/api/models';
+import { apiErrorMessage } from '../../core/api/errors';
+import { GalleryImage, GalleryWrite } from '../../core/api/models';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { FormField, RecordFormComponent } from '../../shared/ui/record-form.component';
 import { ConfigService } from '../../core/config.service';
+
+const PHOTO_FIELDS: FormField[] = [
+  {
+    key: 'imageUrl',
+    label: 'Image',
+    type: 'text',
+    required: true,
+    full: true,
+    hint: '/images/tours--giza.webp, or a full https URL.',
+  },
+  { key: 'caption', label: 'Caption', type: 'text', full: true },
+  { key: 'groupTag', label: 'Group tag', type: 'text', hint: 'For example terrace, tour or rooms.' },
+  { key: 'sortOrder', label: 'Sort order', type: 'number' },
+];
 
 @Component({
   selector: 'app-gallery',
   standalone: true,
-  imports: [CommonModule, PageHeaderComponent],
+  imports: [CommonModule, PageHeaderComponent, RecordFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
       eyebrow="Content"
       title="Gallery"
       subtitle="Photos grouped the way the website shows them. The newest uploads appear first on the site.">
+      <button class="btn-primary h-10" (click)="startCreate()">
+        <i class="pi pi-plus mr-2 text-xs"></i>
+        Add photo
+      </button>
       <button class="btn-secondary h-10" (click)="fetch()" [disabled]="loading()">
         <i class="pi pi-refresh mr-2 text-xs" [class.animate-spin]="loading()"></i>
         Refresh
@@ -22,88 +42,97 @@ import { ConfigService } from '../../core/config.service';
     </app-page-header>
 
     <p
-      *ngIf="error()"
-      class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-sm text-rose-800">
-      <i class="pi pi-exclamation-triangle"></i>
-      <span class="min-w-0 flex-1">{{ error() }}</span>
-      <button class="btn-secondary h-9" (click)="fetch()">Try again</button>
+      *ngIf="notice()"
+      class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-sm"
+      [ngClass]="
+        noticeIsError()
+          ? 'border-rose-200 bg-rose-50/70 text-rose-800'
+          : 'border-[var(--brand)]/30 bg-[var(--brand-soft)] text-[var(--brand-dark)]'
+      ">
+      <i [class]="noticeIsError() ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle'"></i>
+      <span class="min-w-0 flex-1">{{ notice() }}</span>
+      <button class="btn-secondary h-9" (click)="notice.set(null)">Dismiss</button>
     </p>
 
-    <div class="mb-4 flex flex-wrap gap-2" *ngIf="groups().length">
-      <button
-        *ngFor="let group of groups()"
-        class="rounded-full border px-3 py-1.5 text-xs font-semibold transition"
-        [ngClass]="
-          group === activeGroup()
-            ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-dark)]'
-            : 'border-[var(--line)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-        "
-        (click)="activeGroup.set(group)">
-        {{ group }}
-      </button>
+    <div *ngIf="loading()" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div *ngFor="let placeholder of [1, 2, 3, 4]" class="dashboard-card h-48 animate-pulse"></div>
     </div>
 
-    <div *ngIf="loading()" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-      <div *ngFor="let placeholder of [1, 2, 3, 4, 5, 6, 7, 8]" class="aspect-[4/3] animate-pulse rounded-2xl bg-[var(--surface-muted)]"></div>
-    </div>
-
-    <div *ngIf="!loading()" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-      <figure
-        *ngFor="let image of visible()"
-        class="group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-        <div class="relative aspect-[4/3] overflow-hidden bg-[var(--surface-muted)]">
-          <span class="absolute inset-0 flex items-center justify-center text-[var(--ink-muted)]">
-            <i class="pi pi-image"></i>
-          </span>
+    <div *ngIf="!loading()" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <figure *ngFor="let image of images()" class="dashboard-card flex flex-col gap-2 p-0">
+        <div class="relative h-40 w-full overflow-hidden rounded-t-2xl bg-[var(--surface-muted)]">
           <img
             [src]="mediaUrl(image.imageUrl)"
-            [alt]="image.caption || 'Hostel photo'"
-            class="relative h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            [alt]="image.caption ?? 'Gallery photo'"
+            class="h-full w-full object-cover"
             loading="lazy"
             (error)="hideImage($event)" />
         </div>
-        <figcaption class="flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-[var(--ink-muted)]">
-          <span class="truncate">{{ image.caption || 'Untitled' }}</span>
-          <span *ngIf="image.groupTag" class="shrink-0 rounded-full bg-[var(--surface-muted)] px-2 py-0.5">
-            {{ image.groupTag }}
-          </span>
+        <figcaption class="flex min-w-0 flex-1 flex-col gap-2 px-4 pb-4">
+          <p class="line-clamp-2 text-xs font-semibold text-[var(--ink)]">
+            {{ image.caption || 'No caption' }}
+          </p>
+          <p class="text-[11px] text-[var(--ink-muted)]">
+            {{ image.groupTag || 'ungrouped' }} · sort {{ image.sortOrder ?? 0 }}
+          </p>
+          <div class="mt-auto flex items-center gap-1.5 pt-1">
+            <button class="btn-secondary h-8 px-2.5 text-xs" (click)="startEdit(image)" aria-label="Edit photo">
+              <i class="pi pi-pencil text-[11px]"></i>
+            </button>
+            <button
+              *ngIf="pendingDelete() !== image.id"
+              class="btn-secondary h-8 px-2.5 text-xs text-rose-700"
+              (click)="pendingDelete.set(image.id)"
+              aria-label="Delete photo">
+              <i class="pi pi-trash text-[11px]"></i>
+            </button>
+            <ng-container *ngIf="pendingDelete() === image.id">
+              <button class="btn-primary h-8 px-2.5 text-xs" (click)="remove(image)">Delete</button>
+              <button class="btn-secondary h-8 px-2.5 text-xs" (click)="pendingDelete.set(null)">Cancel</button>
+            </ng-container>
+          </div>
         </figcaption>
       </figure>
-      <p *ngIf="visible().length === 0" class="col-span-full py-12 text-center text-sm text-[var(--ink-muted)]">
-        No photos in this group yet.
+
+      <p *ngIf="images().length === 0" class="dashboard-card text-center text-sm text-[var(--ink-muted)]">
+        No photos yet. Add the first one.
       </p>
     </div>
+
+    <app-record-form
+      *ngIf="formOpen()"
+      [title]="editingId() === null ? 'Add photo' : 'Edit photo'"
+      [fields]="fields"
+      [model]="formModel()"
+      [saving]="formSaving()"
+      [error]="formError()"
+      [submitLabel]="editingId() === null ? 'Add photo' : 'Save photo'"
+      (saved)="save($event)"
+      (closed)="closeForm()" />
   `,
 })
 export class GalleryComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly config = inject(ConfigService);
 
+  readonly fields = PHOTO_FIELDS;
   readonly mediaUrl = (path: string | null) => this.config.mediaUrl(path);
 
   readonly images = signal<GalleryImage[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
-  readonly activeGroup = signal('All');
+  readonly notice = signal<string | null>(null);
+  readonly noticeIsError = signal(false);
+  readonly pendingDelete = signal<number | null>(null);
 
-  readonly groups = computed(() => {
-    const tags = new Set(this.images().map((image) => image.groupTag).filter(Boolean) as string[]);
-    return ['All', ...Array.from(tags).sort()];
-  });
-
-  readonly visible = computed(() => {
-    const group = this.activeGroup();
-    return group === 'All'
-      ? this.images()
-      : this.images().filter((image) => image.groupTag === group);
-  });
+  readonly formOpen = signal(false);
+  readonly formModel = signal<Record<string, unknown>>({});
+  readonly formSaving = signal(false);
+  readonly formError = signal<string | null>(null);
+  readonly editingId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.fetch();
-  }
-
-  hideImage(event: Event): void {
-    (event.target as HTMLImageElement).style.display = 'none';
   }
 
   fetch(): void {
@@ -112,13 +141,83 @@ export class GalleryComponent implements OnInit {
     this.api.gallery().subscribe({
       next: (images) => {
         this.images.set(images);
-        this.activeGroup.set('All');
         this.loading.set(false);
       },
       error: (error) => {
         this.images.set([]);
-        this.error.set(`Could not load the gallery (HTTP ${error?.status ?? 'unknown'}).`);
+        this.noticeIsError.set(true);
+        this.notice.set(apiErrorMessage(error, 'Could not load the gallery'));
         this.loading.set(false);
+      },
+    });
+  }
+
+  hideImage(event: Event): void {
+    (event.target as HTMLImageElement).style.display = 'none';
+  }
+
+  startCreate(): void {
+    this.editingId.set(null);
+    this.formModel.set({ imageUrl: '', caption: '', groupTag: '', sortOrder: 0 });
+    this.formError.set(null);
+    this.formOpen.set(true);
+  }
+
+  startEdit(image: GalleryImage): void {
+    this.editingId.set(image.id);
+    this.formModel.set({
+      imageUrl: image.imageUrl,
+      caption: image.caption ?? '',
+      groupTag: image.groupTag ?? '',
+      sortOrder: image.sortOrder ?? 0,
+    });
+    this.formError.set(null);
+    this.formOpen.set(true);
+  }
+
+  closeForm(): void {
+    this.formOpen.set(false);
+    this.formSaving.set(false);
+  }
+
+  save(model: Record<string, unknown>): void {
+    const body: GalleryWrite = {
+      imageUrl: String(model['imageUrl'] ?? ''),
+      caption: String(model['caption'] ?? ''),
+      groupTag: String(model['groupTag'] ?? ''),
+      sortOrder: Number(model['sortOrder'] ?? 0),
+    };
+
+    const id = this.editingId();
+    this.formSaving.set(true);
+    this.formError.set(null);
+    const request = id === null ? this.api.createGalleryImage(body) : this.api.updateGalleryImage(id, body);
+    request.subscribe({
+      next: () => {
+        this.formSaving.set(false);
+        this.formOpen.set(false);
+        this.noticeIsError.set(false);
+        this.notice.set(id === null ? 'Photo added.' : 'Photo saved.');
+        this.fetch();
+      },
+      error: (error) => {
+        this.formSaving.set(false);
+        this.formError.set(apiErrorMessage(error, 'Could not save the photo'));
+      },
+    });
+  }
+
+  remove(image: GalleryImage): void {
+    this.api.deleteGalleryImage(image.id).subscribe({
+      next: () => {
+        this.pendingDelete.set(null);
+        this.noticeIsError.set(false);
+        this.notice.set('Photo deleted.');
+        this.fetch();
+      },
+      error: (error) => {
+        this.noticeIsError.set(true);
+        this.notice.set(apiErrorMessage(error, 'Could not delete the photo'));
       },
     });
   }

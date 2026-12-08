@@ -196,3 +196,85 @@ export interface Profile {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface TourVariant {
+  id?: number;
+  variantKey: string;
+  label: string;
+  detailsIntro?: string | null;
+  details: string[];
+  detailsOutro?: string | null;
+  sortOrder?: number | null;
+}
+
+export interface TourItineraryDay {
+  id?: number;
+  dayLabel: string;
+  description: string;
+  sortOrder?: number | null;
+}
+
+export interface TourImage {
+  id?: number;
+  imageUrl: string;
+  caption?: string | null;
+  sortOrder?: number | null;
+}
+
+/** A tour with its children, as the admin editor loads it. */
+export interface TourDetail extends Tour {
+  variants: TourVariant[];
+  itinerary: TourItineraryDay[];
+  gallery: TourImage[];
+}
+
+export type RoomWrite = Omit<Room, 'id' | 'createdAt' | 'updatedAt'>;
+
+export type TourWrite = Omit<Tour, 'id' | 'createdAt' | 'updatedAt'> & {
+  variants: TourVariant[];
+  itinerary: TourItineraryDay[];
+  gallery: TourImage[];
+};
+
+export type BlogPostWrite = Omit<BlogPost, 'id' | 'createdAt' | 'updatedAt' | 'authorId'>;
+
+export type GalleryWrite = Omit<GalleryImage, 'id' | 'createdAt'>;
+
+export type FeeGroupWrite = Omit<FeeGroup, 'id' | 'items'>;
+
+export type FeeItemWrite = Omit<FeeItem, 'id'>;
+
+export interface ReviewWrite {
+  authorName: string;
+  body: string;
+  authorEmail?: string | null;
+  rating?: number | null;
+  title?: string | null;
+  isApproved?: boolean | null;
+}
+
+export interface ProfileWrite {
+  fullName: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+}
+
+/** The admin edit form for one request row; the API keeps only the fields its table has. */
+export interface RequestWrite {
+  name: string;
+  email: string;
+  room?: string | null;
+  checkIn?: string | null;
+  checkOut?: string | null;
+  guests?: number | null;
+  message?: string | null;
+  period?: string | null;
+  destinations?: string | null;
+  phone?: string | null;
+  airport?: string | null;
+  arrivalDate?: string | null;
+  arrivalTime?: string | null;
+  flightNo?: string | null;
+  persons?: number | null;
+  subject?: string | null;
+}

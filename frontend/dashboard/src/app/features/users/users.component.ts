@@ -3,9 +3,10 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ApiService } from '../../core/api/api.service';
 import { apiErrorMessage } from '../../core/api/errors';
-import { Profile } from '../../core/api/models';
+import { Profile, ProfileWrite } from '../../core/api/models';
 import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { FormField, RecordFormComponent } from '../../shared/ui/record-form.component';
 
 /**
  * Role names come from the API's own policy (guest, staff, admin). The API also
@@ -15,7 +16,7 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, DataTableComponent, PageHeaderComponent],
+  imports: [CommonModule, DataTableComponent, PageHeaderComponent, RecordFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
@@ -62,6 +63,13 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
       (pageChange)="goToPage($event)"
       (retry)="fetch()">
       <ng-template #rowActions let-row>
+        <div class="flex items-center justify-end gap-1">
+        <button
+          class="btn-secondary h-8 px-2.5 text-xs"
+          (click)="startEdit(row['id'])"
+          [attr.aria-label]="'Edit ' + row.email">
+          <i class="pi pi-pencil text-[11px]"></i>
+        </button>
         <select
           class="input-field h-9 w-36 pr-2 text-xs"
           [disabled]="busyId() === row.id"
@@ -73,10 +81,28 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
             {{ role }}
           </option>
         </select>
+        </div>
       </ng-template>
     </app-data-table>
+
+    <app-record-form
+      *ngIf="editing() as record"
+      title="Edit account"
+      note="Name, phone and photo are what the website shows for this person. Email and role are managed separately."
+      [fields]="profileFields"
+      [model]="record"
+      [saving]="saving()"
+      [error]="formError()"
+      submitLabel="Save changes"
+      (saved)="saveProfile($event)"
+      (closed)="closeEdit()" />
   `,
 })
+function textOf(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.length > 0 ? text : null;
+}
+
 export class UsersComponent implements OnInit {
   private readonly api = inject(ApiService);
 
@@ -128,6 +154,7 @@ export class UsersComponent implements OnInit {
     this.error.set(null);
     this.api.profiles(this.page(), 20, this.search()).subscribe({
       next: (result) => {
+        this.items.set(result.items);
         this.rows.set(
           result.items.map((profile: Profile) => ({
             ...profile,
@@ -143,6 +170,55 @@ export class UsersComponent implements OnInit {
         this.rows.set([]);
         this.error.set(apiErrorMessage(error, 'Could not load accounts'));
         this.loading.set(false);
+      },
+    });
+  }
+
+  readonly items = signal<Profile[]>([]);
+  readonly editing = signal<Record<string, unknown> | null>(null);
+  readonly saving = signal(false);
+  readonly formError = signal<string | null>(null);
+
+  readonly profileFields: FormField[] = [
+    { key: 'fullName', label: 'Full name', type: 'text', required: true },
+    { key: 'phone', label: 'Phone', type: 'text' },
+    { key: 'avatarUrl', label: 'Photo path', type: 'text', placeholder: '/images/team/name.webp' },
+  ];
+
+  startEdit(id: string): void {
+    const profile = this.items().find((item) => item.id === id);
+    if (!profile) {
+      return;
+    }
+    this.formError.set(null);
+    this.editing.set({ ...profile, fullName: profile.fullName ?? '' });
+  }
+
+  closeEdit(): void {
+    this.editing.set(null);
+    this.formError.set(null);
+  }
+
+  saveProfile(record: Record<string, unknown>): void {
+    const body: ProfileWrite = {
+      fullName: String(record['fullName'] ?? '').trim(),
+      phone: textOf(record['phone']),
+      avatarUrl: textOf(record['avatarUrl']),
+    };
+
+    this.saving.set(true);
+    this.formError.set(null);
+    this.api.updateProfile(record['id'] as string, body).subscribe({
+      next: (profile) => {
+        this.saving.set(false);
+        this.editing.set(null);
+        this.noticeIsError.set(false);
+        this.notice.set(`Saved ${profile.fullName ?? profile.email ?? 'the account'}.`);
+        this.fetch();
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.formError.set(apiErrorMessage(error, 'Could not save the account'));
       },
     });
   }
