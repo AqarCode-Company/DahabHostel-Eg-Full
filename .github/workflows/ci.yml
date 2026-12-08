@@ -74,3 +74,6 @@ jobs:
 
       - name: Build
         run: dotnet build DahabHostel.sln --no-restore -c Release
+
+      - name: Test
+        run: dotnet test DahabHostel.sln --no-build -c Release

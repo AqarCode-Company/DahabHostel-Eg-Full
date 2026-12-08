@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DahabHostel.Application\DahabHostel.Application.csproj" />
     <ProjectReference Include="..\DahabHostel.Infrastructure\DahabHostel.Infrastructure.csproj" />
   </ItemGroup>
 
