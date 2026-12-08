@@ -3,16 +3,16 @@
 ## Topology
 
 ```mermaid
-flowchart TB
-    dev["git push / pull request"] --> ci["GitHub Actions<br/>typecheck, build, dotnet test"]
-    ci -->|"merge to main"| main["main branch"]
+flowchart LR
+    push["git push or pull request"] --> ci["GitHub Actions<br/>typecheck, build, dotnet test"]
+    ci -->|"merge to main"| main["main"]
     main --> vercel["Vercel<br/>Root Directory frontend/web"]
-    main --> apihost["API host<br/>MonsterASP.NET / Render / container"]
+    main --> apihost["API host<br/>MonsterASP.NET or Render"]
     vercel --> domain["dahabhostel.com"]
     apihost --> apiurl["api.dahabhostel.com"]
     vercel -.->|"reads and writes"| supa[("Supabase<br/>Postgres, Storage, Auth")]
     apihost -.->|"EF Core"| supa
-    angular["Angular dashboard<br/>static host"] -.->|"Bearer JWT"| apiurl
+    dash["Angular dashboard<br/>static host"] -.->|"Bearer JWT"| apiurl
 ```
 
 Three things deploy independently. The database is the shared state; nothing

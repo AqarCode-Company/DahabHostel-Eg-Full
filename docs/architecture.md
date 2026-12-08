@@ -6,23 +6,17 @@ How the system is put together. For the reasoning behind it, see
 ## The three pieces
 
 ```mermaid
-flowchart TB
-    subgraph public["Public site"]
-        web["Next.js 15 · frontend/web<br/>4 locales, tours, rooms, forms"]
-    end
-    subgraph admin["Admin"]
-        dash["Angular dashboard · frontend/dashboard"]
-    end
-    subgraph api["API"]
-        host["ASP.NET Core 10 · backend<br/>/api/v1 and /api/v1/admin"]
-    end
+flowchart LR
+    web["Next.js site<br/>frontend/web"]
+    dash["Angular dashboard<br/>frontend/dashboard"]
+    api["ASP.NET Core API<br/>backend"]
     db[("Supabase Postgres<br/>15 tables, RLS")]
     media[("Supabase Storage<br/>media bucket")]
 
-    web -->|"anon INSERT for forms"| db
+    web -->|"anon INSERT for the forms"| db
     web --> media
-    dash -->|"Bearer JWT"| host
-    host -->|"EF Core / Npgsql"| db
+    dash -->|"Bearer JWT"| api
+    api -->|"EF Core / Npgsql"| db
 ```
 
 - **Web** renders every public page. It reads typed content modules and the

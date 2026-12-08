@@ -21,12 +21,7 @@ erDiagram
     fee_groups ||--o{ fee_items : "priced rows"
     profiles ||--o{ reviews : "writes"
     profiles ||--o{ blog_posts : "authors"
-    rooms {
-        bigint id PK
-        text name
-        numeric price
-        boolean active
-    }
+
     tours {
         bigint id PK
         text slug UK
@@ -70,41 +65,10 @@ erDiagram
         uuid author_id FK
         text slug
     }
-    booking_requests {
-        bigint id PK
-        text name
-        date check_in
-        date check_out
-        text status
-    }
-    contact_messages {
-        bigint id PK
-        text name
-        text message
-    }
-    tour_requests {
-        bigint id PK
-        text tour_name
-        date preferred_date
-    }
-    airport_pickups {
-        bigint id PK
-        text flight_number
-        timestamptz pickup_at
-    }
-    gallery {
-        bigint id PK
-        text url
-        text category
-    }
-    site_settings {
-        text key PK
-        jsonb value
-    }
 ```
 
-The four request tables are deliberately standalone: a form submission must
-never depend on a catalogue row still existing.
+`rooms`, `gallery` and `site_settings` stand alone too, as do the four request
+tables: a form submission must never depend on a catalogue row still existing.
 
 ## Files, in the order you apply them
 
