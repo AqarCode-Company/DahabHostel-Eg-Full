@@ -35,8 +35,8 @@ export interface TableCell {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="dashboard-card overflow-hidden p-0">
-      <div class="overflow-x-auto">
+    <div class="dashboard-card relative overflow-hidden p-0">
+      <div class="relative overflow-x-auto">
         <table class="data-table w-full min-w-[52rem] border-collapse text-sm">
           <thead>
             <tr>
