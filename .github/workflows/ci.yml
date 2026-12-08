@@ -50,6 +50,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Localization check
+        run: pnpm i18n:check
+
       - name: Build
         run: pnpm build
 

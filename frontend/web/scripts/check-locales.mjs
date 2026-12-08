@@ -4,7 +4,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const locales = ['en', 'ar', 'fr', 'es'];
-const namespaces = ['common', 'confirmation', 'admin', 'footer', 'legal', 'nav', 'pages', 'auth'];
+// Namespaces are whatever ships in messages/en: the English files are the
+// reference set, so adding or removing one never needs a second edit here.
+const namespaces = (await readdir(path.join(root, 'messages', 'en')))
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => file.slice(0, -'.json'.length))
+  .sort();
 const errors = [];
 
 function checkDuplicateKeys(source, file) {
