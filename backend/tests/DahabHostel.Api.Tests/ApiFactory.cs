@@ -12,7 +12,7 @@ namespace DahabHostel.Api.Tests;
 /// Hosts the real pipeline (routing, auth, JSON options) with the persistence
 /// layer replaced by the in-memory doubles, so the tests need no database.
 /// </summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>
+public class ApiFactory : WebApplicationFactory<Program>
 {
     public FakeCatalogStore Catalog { get; } = new();
 
@@ -30,6 +30,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Postgres", "Host=localhost;Port=5432;Database=dahab_tests;Username=test;Password=test");
         builder.UseSetting("Supabase:Url", "https://test.supabase.co");
 
+        ConfigureExtraSettings(builder);
+
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<ICatalogStore>();
@@ -46,5 +48,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<ISettingsStore>(Settings);
             services.AddSingleton<IClock>(new FixedClock(new DateTimeOffset(2026, 3, 1, 9, 30, 0, TimeSpan.Zero)));
         });
+    }
+
+    /// <summary>Lets a test tighten configuration, such as the rate-limit budget.</summary>
+    protected virtual void ConfigureExtraSettings(IWebHostBuilder builder)
+    {
     }
 }

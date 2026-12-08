@@ -49,6 +49,20 @@ curl -s -X POST localhost:5084/api/v1/bookings \
   -d '{"name":"Sara","email":"sara@example.com","checkIn":"2026-03-01","checkOut":"2026-03-04","guests":2}'
 ```
 
+### Rate limits and body size
+
+The four `POST` routes share one budget per caller address: 10 requests a minute by
+default, and the next one answers `429` with a `Retry-After` header. Both numbers are
+configuration, so a host can tighten them without a rebuild:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `RateLimiting__PublicForms__PermitLimit` | `10` | requests allowed per window |
+| `RateLimiting__PublicForms__WindowSeconds` | `60` | length of the window |
+
+A body larger than 16 KB is refused with `413` before the handler runs. The shared
+honeypot rule is unchanged: a filled hidden field returns `201` and stores nothing.
+
 ### Admin routes
 
 All under `/api/v1/admin`, all requiring the `Admin` policy.
@@ -99,7 +113,13 @@ RLS. Each returns the locale-aware confirmation page rather than JSON.
 | Airport pickup | `/{locale}/airport-pickups` | `airport_pickups` |
 
 Both paths apply the same honeypot rule: a filled hidden field returns a
-success response and stores nothing. When the site moves its writes to the API,
+success response and stores nothing.
+
+They are not equally protected. The API adds validation, a per-caller rate limit and a
+body-size cap on top; the site's own inserts carry only the honeypot and RLS. Moving the
+four forms onto the API is blocked on the API having an https origin: a page served over
+https cannot POST to `http://api-dahabhostel.runasp.net`, because the browser blocks it as
+mixed content. That is the remaining half of issue #4. When the site moves its writes to the API,
 these tables stop accepting anon inserts; see [decisions.md](decisions.md).
 
 ## Adding a route
