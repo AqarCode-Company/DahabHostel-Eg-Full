@@ -41,6 +41,16 @@ public static class AdminEndpoints
             return await inbox.DeleteAsync(parsed, id, ct) ? Results.NoContent() : Results.NotFound();
         });
 
+        admin.MapPut("/requests/{kind}/{id:long}", async (string kind, long id, RequestWriteDto body, RequestInboxService inbox, CancellationToken ct) =>
+        {
+            if (!RequestKindParser.TryParse(kind, out var parsed))
+            {
+                return Results.NotFound(new { error = $"Unknown request kind '{kind}'." });
+            }
+
+            return (await inbox.UpdateAsync(parsed, id, body, ct)).ToNoContent();
+        });
+
         admin.MapGet("/reviews", async (ReviewService reviews, string? status, int? page, int? pageSize, string? search, CancellationToken ct) =>
             Results.Ok(await reviews.PageAsync(status, search, page, pageSize, ct)));
 
@@ -52,6 +62,12 @@ public static class AdminEndpoints
 
         admin.MapDelete("/reviews/{id:long}", async (long id, ReviewService reviews, CancellationToken ct) =>
             await reviews.DeleteAsync(id, ct) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapPost("/reviews", async (ReviewWriteDto body, ReviewService reviews, CancellationToken ct) =>
+            (await reviews.CreateAsync(body, ct)).ToOk(review => Results.Created($"/api/v1/admin/reviews/{review.Id}", review)));
+
+        admin.MapPut("/reviews/{id:long}", async (long id, ReviewWriteDto body, ReviewService reviews, CancellationToken ct) =>
+            (await reviews.UpdateAsync(id, body, ct)).ToOk(review => Results.Ok(review)));
 
         admin.MapGet("/rooms", async (AdminCatalogService catalog, CancellationToken ct) =>
             Results.Ok(await catalog.ListRoomsAsync(ct)));
@@ -146,6 +162,9 @@ public static class AdminEndpoints
 
             return (await settings.PutAsync(key, raw, ct)).ToOk(setting => Results.Ok(setting));
         });
+
+        admin.MapPut("/profiles/{id:guid}", async (Guid id, ProfileWriteDto body, ProfileService profiles, CancellationToken ct) =>
+            (await profiles.UpdateDetailsAsync(id, body, ct)).ToOk(profile => Results.Ok(profile)));
 
         admin.MapGet("/profiles", async (ProfileService profiles, int? page, int? pageSize, string? search, CancellationToken ct) =>
             Results.Ok(await profiles.PageAsync(search, page, pageSize, ct)));

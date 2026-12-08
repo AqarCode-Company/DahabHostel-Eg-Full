@@ -104,6 +104,65 @@ public sealed class EfRequestStore(DahabHostelDbContext db) : IRequestStore
         _ => DeleteAsync(db.ContactMessages.Where(row => row.Id == id), ct)
     };
 
+    public async Task<bool> UpdateAsync(RequestKind kind, long id, RequestWriteDto input, CancellationToken ct)
+    {
+        switch (kind)
+        {
+            case RequestKind.Bookings:
+            {
+                var row = await db.BookingRequests.FirstOrDefaultAsync(item => item.Id == id, ct);
+                if (row is null) return false;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
+                row.Room = Text(input.Room);
+                row.CheckIn = input.CheckIn;
+                row.CheckOut = input.CheckOut;
+                row.Guests = input.Guests;
+                row.Message = Text(input.Message);
+                break;
+            }
+            case RequestKind.TourRequests:
+            {
+                var row = await db.TourRequests.FirstOrDefaultAsync(item => item.Id == id, ct);
+                if (row is null) return false;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
+                row.Guests = input.Guests;
+                row.Period = Text(input.Period);
+                row.Destinations = Text(input.Destinations);
+                row.Message = Text(input.Message);
+                break;
+            }
+            case RequestKind.Pickups:
+            {
+                var row = await db.AirportPickups.FirstOrDefaultAsync(item => item.Id == id, ct);
+                if (row is null) return false;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
+                row.Phone = Text(input.Phone);
+                row.Airport = Text(input.Airport);
+                row.ArrivalDate = Text(input.ArrivalDate);
+                row.ArrivalTime = Text(input.ArrivalTime);
+                row.FlightNo = Text(input.FlightNo);
+                row.Persons = input.Persons;
+                break;
+            }
+            default:
+            {
+                var row = await db.ContactMessages.FirstOrDefaultAsync(item => item.Id == id, ct);
+                if (row is null) return false;
+                row.Name = input.Name!.Trim();
+                row.Email = input.Email!.Trim();
+                row.Subject = Text(input.Subject);
+                row.Message = input.Message!.Trim();
+                break;
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        return true;
+    }
+
     public async Task<IReadOnlyList<DateTimeOffset>> BookingTimestampsSinceAsync(DateTimeOffset from, CancellationToken ct) =>
         await db.BookingRequests.AsNoTracking()
             .Where(request => request.CreatedAt >= from)
@@ -112,6 +171,8 @@ public sealed class EfRequestStore(DahabHostelDbContext db) : IRequestStore
 
     private async Task<bool> DeleteAsync<T>(IQueryable<T> query, CancellationToken ct) where T : class =>
         await query.ExecuteDeleteAsync(ct) > 0;
+
+    private static string? Text(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static async Task<PagedResult<RequestRow>> PageRowsAsync(IQueryable<RequestRow> query, int page, int pageSize, CancellationToken ct)
     {

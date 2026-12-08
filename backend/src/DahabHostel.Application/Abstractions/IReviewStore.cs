@@ -11,6 +11,8 @@ public interface IReviewStore
 
     Task<Review?> FindAsync(long id, CancellationToken ct);
 
+    Task AddAsync(Review review, CancellationToken ct);
+
     Task UpdateAsync(Review review, CancellationToken ct);
 
     Task<bool> DeleteAsync(long id, CancellationToken ct);

@@ -43,6 +43,12 @@ public sealed class EfReviewStore(DahabHostelDbContext db) : IReviewStore
 
     public Task<Review?> FindAsync(long id, CancellationToken ct) => db.Reviews.FirstOrDefaultAsync(review => review.Id == id, ct);
 
+    public async Task AddAsync(Review review, CancellationToken ct)
+    {
+        db.Reviews.Add(review);
+        await db.SaveChangesAsync(ct);
+    }
+
     public async Task UpdateAsync(Review review, CancellationToken ct)
     {
         db.Reviews.Update(review);
