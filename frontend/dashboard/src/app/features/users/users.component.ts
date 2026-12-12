@@ -8,6 +8,11 @@ import { DataTableComponent, TableColumn } from '../../shared/data-table/data-ta
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { FormField, RecordFormComponent } from '../../shared/ui/record-form.component';
 
+function textOf(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.length > 0 ? text : null;
+}
+
 /**
  * Role names come from the API's own policy (guest, staff, admin). The API also
  * refuses demoting yourself or the last administrator, so a refusal here is
@@ -98,11 +103,6 @@ import { FormField, RecordFormComponent } from '../../shared/ui/record-form.comp
       (closed)="closeEdit()" />
   `,
 })
-function textOf(value: unknown): string | null {
-  const text = typeof value === 'string' ? value.trim() : '';
-  return text.length > 0 ? text : null;
-}
-
 export class UsersComponent implements OnInit {
   private readonly api = inject(ApiService);
 
