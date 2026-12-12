@@ -102,7 +102,7 @@ export interface FormField {
                   type="number"
                   class="input-field h-10 w-full text-sm"
                   [value]="draft()[field.key] ?? ''"
-                  (input)="set(field.key, $any($event.target).value === '' ? null : Number($any($event.target).value))"
+                  (input)="set(field.key, numberFrom($any($event.target).value))"
                   [placeholder]="field.placeholder ?? ''" />
 
                 <input
@@ -163,6 +163,12 @@ export class RecordFormComponent implements OnInit {
 
   set(key: string, value: unknown): void {
     this.draft.update((draft) => ({ ...draft, [key]: value }));
+  }
+
+  /** A number field's input: empty clears it, anything else becomes a number. */
+  numberFrom(value: unknown): number | null {
+    const text = String(value ?? '').trim();
+    return text === '' ? null : Number(text);
   }
 
   /** A list field shown as one item per line. */

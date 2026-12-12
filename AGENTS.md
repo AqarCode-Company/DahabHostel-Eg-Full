@@ -53,9 +53,15 @@ dotnet run --project src/DahabHostel.Api   # http://localhost:5084, GET /health
 ```
 
 CI (`.github/workflows/ci.yml`) runs `pnpm install --frozen-lockfile`,
-`pnpm typecheck`, `pnpm build` in `frontend/web`, and `dotnet restore`, `build
--c Release`, `test --no-build -c Release` in `backend`. It does **not** run
-`pnpm lint`, `pnpm i18n:check`, or any frontend test.
+`pnpm typecheck`, `pnpm build` in `frontend/web`, `dotnet restore`, `build
+-c Release`, `test --no-build -c Release` in `backend`, and `npm ci`, `npm run
+build` in `frontend/dashboard`. It does **not** run `pnpm lint` or any frontend
+test.
+
+The dashboard job exists because that app deploys straight from `main` on
+Vercel: a type error in it is a failed deploy, and before this job nothing else
+noticed. It caught the December 2026 break where `frontend/dashboard` stopped
+compiling on `main` while CI stayed green.
 
 ## The traps, in the order they will bite you
 

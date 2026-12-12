@@ -27,6 +27,7 @@ concurrency cancellation so a new push stops the previous run.
 | --- | --- | --- |
 | `typecheck & build` | `frontend/web` | pnpm install (frozen), `pnpm typecheck`, `pnpm build` |
 | `dotnet build` | `backend` | restore, build Release, `dotnet test` |
+| `dashboard build` | `frontend/dashboard` | `npm ci`, `npm run build` |
 
 The build job reads `NEXT_PUBLIC_SUPABASE_*` from repository secrets and falls
 back to the public anon values, so pull requests from forks still build.
@@ -54,6 +55,20 @@ build fails at install.
 **No Ignored Build Step is configured**, so a backend-only merge still rebuilds
 the site. If the noise matters, set an Ignored Build Step of
 `git diff --quiet HEAD^ HEAD -- frontend/web`.
+
+### What has actually blocked a deploy
+
+Before chasing a timeout, read the status Vercel posted on the commit
+(`GET /repos/AqarCode-Company/DahabHostel-Eg-Full/commits/<sha>/status`). In
+December 2026 it said, in order:
+
+| Status description | Meaning | What to do |
+| --- | --- | --- |
+| `Deployment rate limited — retry in 24 hours.` | The team hit the Hobby deployment quota. Every push to every branch of every connected project builds, so a busy afternoon spends it. | Wait out the 24 hours. To stop it recurring, cut the number of builds (an Ignored Build Step, or main-only deployments) or move the team to Pro. |
+| `Cannot deploy from a private GitHub organization repository on the Hobby plan` | The repository was private. Hobby only deploys public repositories owned by an organization. | Make the repository public, or move the team to Pro. |
+
+Neither is a build timeout. A Hobby build that really does time out says so in
+the deployment's build log, and no deployment in this project has reported one.
 
 ## The API
 
