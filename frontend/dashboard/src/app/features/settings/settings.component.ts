@@ -394,7 +394,13 @@ export class SettingsComponent implements OnInit {
     if (target < 0 || target >= items.length) {
       return;
     }
-    [items[index], items[target]] = [items[target], items[index]];
+    const moved = items[index];
+    const displaced = items[target];
+    if (moved === undefined || displaced === undefined) {
+      return;
+    }
+    items[index] = displaced;
+    items[target] = moved;
     this.model.set(items);
   }
 
